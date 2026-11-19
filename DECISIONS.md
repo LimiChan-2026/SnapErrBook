@@ -72,3 +72,9 @@
 ## D-017 OCR 引擎可替换（测试用）
 - `AppContainer.ocrEngine` 改为 `var`，仅用于 Robolectric L3 端到端测试注入假引擎；生产代码不替换。
 - 目的：在没有 ML Kit 运行时的 JVM 环境验证「切题结果 → 编辑 → 入库」链路。
+
+## D-018 底部 Tab 切换不使用 saveState/restoreState
+- 背景：模拟器实测发现，从「设置」点「拍照」会落到「错题」。`popUpTo(start){saveState}+restoreState` 与嵌套路由（结果页/校正页）组合时恢复了错误的 Tab 栈。
+- 决策：`switchTab` 改为 `navigate(route){ popUpTo(startDestination){inclusive=false}; launchSingleTop=true }`，不再保存/恢复 Tab 状态。
+- 代价：切换 Tab 不保留滚动位置/搜索词；换取返回栈可预测。
+- 回归：`ResultFlowTest` 增加「保存后点拍照应回到拍照页」断言。

@@ -76,10 +76,11 @@ fun CuotiBenApp() {
     val container = (LocalContext.current.applicationContext as CuotiBenApplication).container
 
     val switchTab: (String) -> Unit = { route ->
+        // 不使用 saveState/restoreState：与嵌套路由（result/crop/edit/detail）组合时
+        // 会把已保存的其他 Tab 栈恢复回来（真机复现：点「拍照」落到「错题」）。
         navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
             launchSingleTop = true
-            restoreState = true
         }
     }
 

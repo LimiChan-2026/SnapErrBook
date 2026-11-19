@@ -127,5 +127,9 @@ class ResultFlowTest {
         }
         assertTrue("session not cleared", container.draftSession.drafts.isEmpty())
         rule.onNodeWithText("搜索题干 / 答案 / 解析").assertIsDisplayed()
+
+        // 回归：曾因 saveState/restoreState 恢复到错题栈，点「拍照」落到「错题」
+        rule.onNodeWithText("拍照").performClick()
+        rule.onNodeWithText("拍照录题").assertIsDisplayed()
     }
 }
