@@ -39,7 +39,9 @@ class AppContainer(context: Context) {
     var ocrEngine: OcrEngine = MlKitOcrEngine()
     val segmenter: QuestionSegmenter = QuestionSegmenter()
 
-    val pendingImageStore = com.cuotiben.app.image.PendingImageStore(appContext)
+    /** L3 测试可替换为内存实现。 */
+    var pendingImageStore: com.cuotiben.app.image.PendingImageStore =
+        com.cuotiben.app.image.PendingImageStore(appContext)
     val imageStore = com.cuotiben.app.image.ImageStore(appContext)
     val draftSession = com.cuotiben.app.draft.DraftSessionStore(appContext)
     val reminderSettings = com.cuotiben.app.reminder.ReminderSettings(appContext)

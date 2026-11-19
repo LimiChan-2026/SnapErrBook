@@ -8,7 +8,7 @@ import java.io.File
 /**
  * 待校正图片的临时落盘位（cache 内，单槽）。避免用 Intent 传大 Bitmap。
  */
-class PendingImageStore(private val context: Context) {
+open class PendingImageStore(private val context: Context) {
 
     private val file: File get() = File(context.cacheDir, "pending_import.jpg")
 
@@ -19,7 +19,7 @@ class PendingImageStore(private val context: Context) {
         return file
     }
 
-    fun load(): Bitmap? = if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
+    open fun load(): Bitmap? = if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
 
     fun clear() {
         if (file.exists()) file.delete()
