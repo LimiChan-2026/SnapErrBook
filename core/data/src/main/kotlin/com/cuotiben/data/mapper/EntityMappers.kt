@@ -2,10 +2,12 @@ package com.cuotiben.data.mapper
 
 import com.cuotiben.data.entity.OcrJobEntity
 import com.cuotiben.data.entity.QuestionEntity
+import com.cuotiben.data.entity.ReviewLogEntity
 import com.cuotiben.data.entity.SubjectEntity
 import com.cuotiben.data.entity.TagEntity
 import com.cuotiben.domain.model.OcrJob
 import com.cuotiben.domain.model.Question
+import com.cuotiben.domain.model.ReviewLog
 import com.cuotiben.domain.model.Subject
 import com.cuotiben.domain.model.Tag
 
@@ -77,3 +79,13 @@ fun OcrJobEntity.toDomain(): OcrJob = OcrJob(
 )
 
 fun TagEntity.toDomain(): Tag = Tag(id = id, name = name, colorArgb = colorArgb)
+
+fun ReviewLog.toEntity(): ReviewLogEntity = ReviewLogEntity(
+    id = id,
+    questionId = questionId,
+    reviewedAt = reviewedAt,
+    rating = rating,
+    prevIntervalDays = prevIntervalDays,
+    newIntervalDays = newIntervalDays,
+    elapsedMs = elapsedMs,
+)

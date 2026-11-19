@@ -17,16 +17,20 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuotiben.app.BuildConfig
@@ -142,17 +146,6 @@ fun ScanScreen(
 }
 
 @Composable
-fun ReviewScreen() {
-    ScreenContainer(title = stringResource(R.string.tab_review)) {
-        EmptyState(
-            title = stringResource(R.string.review_empty_title),
-            description = stringResource(R.string.review_empty_desc),
-            icon = painterResource(R.drawable.ic_tab_review),
-        )
-    }
-}
-
-@Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onOpenSubjects: () -> Unit,
@@ -160,6 +153,23 @@ fun SettingsScreen(
     onOpenTrash: () -> Unit,
 ) {
     val seeded by viewModel.seeded.collectAsStateWithLifecycle()
+    val reminderEnabled by viewModel.reminderEnabled.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { }
+    val onReminderToggle: (Boolean) -> Unit = { enabled ->
+        viewModel.setReminderEnabled(enabled)
+        if (enabled &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.POST_NOTIFICATIONS,
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            permissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     ScreenContainer(title = stringResource(R.string.tab_settings)) {
         Column(
@@ -184,6 +194,18 @@ fun SettingsScreen(
                     title = stringResource(R.string.trash_title),
                     subtitle = stringResource(R.string.settings_backup_desc),
                     onClick = onOpenTrash,
+                )
+            }
+            SettingsGroup(title = stringResource(R.string.settings_group_review)) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_reminder)) },
+                    supportingContent = { Text(stringResource(R.string.settings_reminder_desc)) },
+                    trailingContent = {
+                        Switch(
+                            checked = reminderEnabled,
+                            onCheckedChange = onReminderToggle,
+                        )
+                    },
                 )
             }
             SettingsGroup(title = stringResource(R.string.settings_group_output)) {

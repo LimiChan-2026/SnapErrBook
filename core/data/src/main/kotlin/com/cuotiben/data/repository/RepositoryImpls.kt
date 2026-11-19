@@ -2,6 +2,7 @@ package com.cuotiben.data.repository
 
 import com.cuotiben.data.dao.OcrJobDao
 import com.cuotiben.data.dao.QuestionDao
+import com.cuotiben.data.dao.ReviewLogDao
 import com.cuotiben.data.dao.SubjectDao
 import com.cuotiben.data.dao.TagDao
 import com.cuotiben.data.entity.OcrJobEntity
@@ -9,13 +10,16 @@ import com.cuotiben.data.entity.SubjectEntity
 import com.cuotiben.data.entity.TagEntity
 import com.cuotiben.data.mapper.toDomain
 import com.cuotiben.data.mapper.toEntity
+import com.cuotiben.data.mapper.toEntity
 import com.cuotiben.domain.model.OcrJob
 import com.cuotiben.domain.model.OcrJobStatuses
 import com.cuotiben.domain.model.Question
+import com.cuotiben.domain.model.ReviewLog
 import com.cuotiben.domain.model.Subject
 import com.cuotiben.domain.model.Tag
 import com.cuotiben.domain.repository.OcrJobRepository
 import com.cuotiben.domain.repository.QuestionRepository
+import com.cuotiben.domain.repository.ReviewRepository
 import com.cuotiben.domain.repository.SubjectRepository
 import com.cuotiben.domain.repository.TagRepository
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +50,8 @@ class QuestionRepositoryImpl(
     override suspend fun update(question: Question) = dao.update(question.toEntity())
 
     override suspend fun activeCount(): Int = dao.activeCount()
+
+    override suspend fun dueCount(now: Long): Int = dao.dueCount(now)
 
     override suspend fun dueQueue(now: Long, limit: Int): List<Question> =
         dao.dueQueue(now, limit).map { it.toDomain() }
@@ -181,4 +187,9 @@ class TagRepositoryImpl(private val dao: TagDao) : TagRepository {
 
     override suspend fun tagsFor(questionId: Long): List<Tag> =
         dao.tagsForQuestion(questionId).map { it.toDomain() }
+}
+
+class ReviewRepositoryImpl(private val dao: ReviewLogDao) : ReviewRepository {
+    override suspend fun log(log: ReviewLog): Long = dao.insert(log.toEntity())
+    override suspend fun countSince(since: Long): Int = dao.countSince(since)
 }

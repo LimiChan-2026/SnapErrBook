@@ -42,6 +42,7 @@ import com.cuotiben.app.ui.viewmodel.EditViewModel
 import com.cuotiben.app.ui.viewmodel.QuestionDetailViewModel
 import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
 import com.cuotiben.app.ui.viewmodel.ResultViewModel
+import com.cuotiben.app.ui.viewmodel.ReviewViewModel
 import com.cuotiben.app.ui.viewmodel.ScanViewModel
 import com.cuotiben.app.ui.viewmodel.SettingsViewModel
 import com.cuotiben.app.ui.viewmodel.SubjectsViewModel
@@ -161,7 +162,10 @@ fun CuotiBenApp() {
                 val vm: EditViewModel = viewModel(factory = EditViewModel.factory(container, index))
                 EditScreen(viewModel = vm, onDone = { navController.popBackStack() })
             }
-            composable(Routes.REVIEW) { ReviewScreen() }
+            composable(Routes.REVIEW) {
+                val vm: ReviewViewModel = viewModel(factory = ReviewViewModel.factory(container))
+                ReviewScreen(viewModel = vm)
+            }
             composable(Routes.SETTINGS) {
                 val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
                 SettingsScreen(

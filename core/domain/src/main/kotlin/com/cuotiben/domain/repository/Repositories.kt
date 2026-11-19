@@ -2,6 +2,7 @@ package com.cuotiben.domain.repository
 
 import com.cuotiben.domain.model.OcrJob
 import com.cuotiben.domain.model.Question
+import com.cuotiben.domain.model.ReviewLog
 import com.cuotiben.domain.model.Subject
 import com.cuotiben.domain.model.Tag
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,7 @@ interface QuestionRepository {
     suspend fun insert(question: Question): Long
     suspend fun update(question: Question)
     suspend fun activeCount(): Int
+    suspend fun dueCount(now: Long): Int
     suspend fun dueQueue(now: Long, limit: Int = 30): List<Question>
     suspend fun search(keyword: String, limit: Int = 100): List<Question>
     suspend fun softDelete(id: Long)
@@ -32,6 +34,11 @@ interface SubjectRepository {
     suspend fun update(subject: Subject)
     suspend fun delete(subject: Subject)
     suspend fun ensureDefaults()
+}
+
+interface ReviewRepository {
+    suspend fun log(log: ReviewLog): Long
+    suspend fun countSince(since: Long): Int
 }
 
 interface TagRepository {

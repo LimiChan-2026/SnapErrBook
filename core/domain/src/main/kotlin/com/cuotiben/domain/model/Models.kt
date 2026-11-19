@@ -32,6 +32,16 @@ data class Question(
     val deletedAt: Long? = null,
 )
 
+data class ReviewLog(
+    val id: Long = 0,
+    val questionId: Long,
+    val reviewedAt: Long,
+    val rating: Int,
+    val prevIntervalDays: Int,
+    val newIntervalDays: Int,
+    val elapsedMs: Long,
+)
+
 data class Tag(
     val id: Long = 0,
     val name: String,

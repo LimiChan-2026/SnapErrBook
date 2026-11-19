@@ -8,10 +8,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.cuotiben.app.AppContainer
 import com.cuotiben.domain.model.Question
 import com.cuotiben.domain.model.Subject
+import com.cuotiben.domain.model.ReviewLog
 import com.cuotiben.domain.model.Tag
 import com.cuotiben.domain.repository.QuestionRepository
 import com.cuotiben.domain.repository.SubjectRepository
 import com.cuotiben.domain.repository.TagRepository
+import com.cuotiben.domain.review.Sm2
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -250,6 +252,15 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     private val _seeded = MutableStateFlow(false)
     val seeded: StateFlow<Boolean> = _seeded
 
+    private val _reminderEnabled = MutableStateFlow(container.reminderSettings.enabled)
+    val reminderEnabled: StateFlow<Boolean> = _reminderEnabled
+
+    fun setReminderEnabled(enabled: Boolean) {
+        container.reminderSettings.enabled = enabled
+        _reminderEnabled.value = enabled
+        if (enabled) container.scheduleReminder() else container.cancelReminder()
+    }
+
     fun seedDebugData(count: Int = 1000) {
         viewModelScope.launch {
             container.subjectRepository.ensureDefaults()
@@ -275,6 +286,118 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     companion object {
         fun factory(container: AppContainer) = viewModelFactory {
             initializer { SettingsViewModel(container) }
+        }
+    }
+}
+
+data class ReviewUiState(
+    val loading: Boolean = true,
+    val queue: List<Question> = emptyList(),
+    val index: Int = 0,
+    val revealed: Boolean = false,
+    val reviewed: Int = 0,
+    val finished: Boolean = false,
+    val image: Bitmap? = null,
+)
+
+class ReviewViewModel(private val container: AppContainer) : ViewModel() {
+
+    private val _state = MutableStateFlow(ReviewUiState())
+    val state: StateFlow<ReviewUiState> = _state.asStateFlow()
+
+    private var cardShownAt = 0L
+    private var ratingInFlight = false
+
+    init {
+        load()
+    }
+
+    fun load() {
+        viewModelScope.launch {
+            val queue = container.questionRepository.dueQueue(System.currentTimeMillis(), limit = 30)
+            cardShownAt = System.currentTimeMillis()
+            _state.value = ReviewUiState(
+                loading = false,
+                queue = queue,
+                finished = queue.isEmpty(),
+                image = queue.firstOrNull()?.let { loadImage(it) },
+            )
+        }
+    }
+
+    fun reveal() {
+        _state.update { it.copy(revealed = true) }
+    }
+
+    fun rate(rating: Int) {
+        if (ratingInFlight) return
+        val s = _state.value
+        val question = s.queue.getOrNull(s.index) ?: return
+        ratingInFlight = true
+        val now = System.currentTimeMillis()
+        val outcome = Sm2.apply(
+            Sm2.State(
+                repetitions = question.repetitions,
+                intervalDays = question.intervalDays,
+                easeFactor = question.easeFactor,
+                lapses = question.lapses,
+            ),
+            rating = rating,
+            now = now,
+        )
+        viewModelScope.launch {
+            try {
+                container.questionRepository.update(
+                    question.copy(
+                        repetitions = outcome.state.repetitions,
+                        intervalDays = outcome.state.intervalDays,
+                        easeFactor = outcome.state.easeFactor,
+                        lapses = outcome.state.lapses,
+                        mastery = outcome.mastery,
+                        dueAt = outcome.dueAt,
+                        lastReviewedAt = now,
+                        updatedAt = now,
+                    ),
+                )
+                container.reviewRepository.log(
+                    ReviewLog(
+                        questionId = question.id,
+                        reviewedAt = now,
+                        rating = rating,
+                        prevIntervalDays = question.intervalDays,
+                        newIntervalDays = outcome.state.intervalDays,
+                        elapsedMs = now - cardShownAt,
+                    ),
+                )
+                val next = s.index + 1
+                val nextQuestion = s.queue.getOrNull(next)
+                val image = nextQuestion?.let { loadImage(it) }
+                cardShownAt = System.currentTimeMillis()
+                _state.update {
+                    it.copy(
+                        index = next,
+                        revealed = false,
+                        reviewed = s.reviewed + 1,
+                        finished = next >= s.queue.size,
+                        image = image,
+                    )
+                }
+            } finally {
+                ratingInFlight = false
+            }
+        }
+    }
+
+    private suspend fun loadImage(question: Question): Bitmap? {
+        val path = question.imagePath ?: return null
+        return withContext(Dispatchers.IO) {
+            runCatching { container.imageStore.load(path) }.getOrNull()
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer) = viewModelFactory {
+            initializer { ReviewViewModel(container) }
         }
     }
 }

@@ -161,5 +161,20 @@ updated: 2026-11-19 23:10
 - 软删除列表（trashFlow）、恢复、彻底删除、清空回收站；详情页「移入回收站」。
 - 验证：DAO 回收站用例通过；**L4 待手测：M-11**。
 
+## T-60 SM-2 + 今日队列（DONE · L2）
+- `:core:domain` `Sm2`：三档 0/3/5，EF 1.3–2.8、0 档重置、mastery = min(100, reps*25 - lapses*10)。
+- 9 个用例：首次 1 天、二次 6 天、三次 6×EF、失败重置+ lapse、EF 上下限、模糊档、mastery、整天对齐。
+- 今日队列沿用 `dueAt <= now AND deletedAt IS NULL ORDER BY dueAt LIMIT 30`。
+- 验证：`:core:domain:test` → **9 passed / 0 failed**。
+
+## T-61 复习 UI（DONE · L1）
+- 复习页：进度、题目图、显示答案、三档自评；自评后写 Question 调度字段 + `review_logs`（含 elapsedMs）。
+- 验证：`:app:assembleDebug` 绿；三档写入 → **L4 待手测：M-12**。
+
+## T-62 每日提醒（DONE · L1 + L2）
+- WorkManager `2.11.2`：每日 08:00 唯一周期任务，`ReminderSchedule.delayToNext` 纯函数 + 5 个用例；Worker 查到期数 >0 才通知；Android 13+ 无通知权限时静默跳过不崩。
+- 设置页「复习提醒」开关（SharedPreferences），开启时申请 POST_NOTIFICATIONS。
+- 验证：`:core:domain:test` 5 passed；真机通知 → **L4 待手测：M-13**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。
