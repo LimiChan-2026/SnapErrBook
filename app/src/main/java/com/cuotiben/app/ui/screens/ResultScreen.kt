@@ -144,7 +144,7 @@ fun ResultScreen(
                             index = index,
                             pageBitmap = state.pageBitmap,
                             canMerge = index > 0,
-                            canSplit = true,
+                            canSplit = draft.lineIndices.size >= 2,
                             onEdit = { onEdit(index) },
                             onMerge = { viewModel.mergeWithPrevious(index) },
                             onSplit = { viewModel.split(index) },

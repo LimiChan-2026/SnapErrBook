@@ -85,6 +85,13 @@ class DraftEditorTest {
     }
 
     @Test
+    fun splitRejectsSingleLineDraft() {
+        val drafts = listOf(draft(listOf(0)))
+        val same = DraftEditor.split(drafts, page, 0)
+        assertTrue("should not split a single-line draft", same === drafts)
+    }
+
+    @Test
     fun deleteRemovesDraft() {
         val drafts = listOf(draft(listOf(0, 1), 1), draft(listOf(2, 3), 2))
         val after = DraftEditor.delete(drafts, 0)

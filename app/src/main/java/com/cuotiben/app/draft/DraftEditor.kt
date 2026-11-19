@@ -71,19 +71,14 @@ object DraftEditor {
         }
     }
 
-    /** 在草稿内部最大行间距处拆成两题；行数据缺失时按文本框中心水平/垂直折半。 */
+    /**
+     * 在草稿内部最大行间距处拆成两题。
+     * 只有 1 行的题不拆分（否则会复制出两条相同文本）；行数据缺失时同样拒绝。
+     */
     fun split(drafts: List<DraftItem>, page: OcrPage?, index: Int): List<DraftItem> {
         if (index !in drafts.indices) return drafts
         val item = drafts[index]
-        if (page == null || item.lineIndices.size < 2) {
-            val mid = (item.bbox.top + item.bbox.bottom) / 2f
-            val first = item.copy(bbox = Box(item.bbox.left, item.bbox.top, item.bbox.right, mid))
-            val second = item.copy(bbox = Box(item.bbox.left, mid, item.bbox.right, item.bbox.bottom))
-            return drafts.toMutableList().apply {
-                this[index] = first
-                add(index + 1, second)
-            }
-        }
+        if (page == null || item.lineIndices.size < 2) return drafts
 
         val sorted = item.lineIndices.sortedBy { page.lines[it].box.top }
         var splitAt = -1

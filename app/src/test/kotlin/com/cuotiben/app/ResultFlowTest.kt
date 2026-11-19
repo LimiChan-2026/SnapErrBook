@@ -111,7 +111,8 @@ class ResultFlowTest {
 
         rule.onNodeWithText("切题结果").assertIsDisplayed()
 
-        rule.onAllNodesWithText("拆分")[0].performClick()
+        // 拖动后 #1 只剩 1 行（不可拆），#2 有 2 行；拆 #2
+        rule.onAllNodesWithText("拆分")[1].performClick()
         awaitDrafts(4)
 
         rule.onAllNodesWithText("删除")[2].performClick()

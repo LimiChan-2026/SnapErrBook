@@ -78,3 +78,8 @@
 - 决策：`switchTab` 改为 `navigate(route){ popUpTo(startDestination){inclusive=false}; launchSingleTop=true }`，不再保存/恢复 Tab 状态。
 - 代价：切换 Tab 不保留滚动位置/搜索词；换取返回栈可预测。
 - 回归：`ResultFlowTest` 增加「保存后点拍照应回到拍照页」断言。
+
+## D-019 单行草稿不允许拆分
+- 背景：模拟器走查发现，对只有 1 行的题点「拆分」会按 bbox 折半复制出两条相同文本。
+- 决策：`DraftEditor.split` 仅当草稿 ≥2 行且存在行数据时生效；结果页「拆分」按钮同步禁用。
+- 回归：`DraftEditorTest.splitRejectsSingleLineDraft`；`ResultFlowTest` 改为拆分 2 行的第 2 张卡片。
