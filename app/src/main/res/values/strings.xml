@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">错题本</string>
+    <string name="tab_scan">拍照</string>
+    <string name="tab_questions">错题</string>
+    <string name="tab_review">复习</string>
+    <string name="tab_settings">设置</string>
+</resources>
