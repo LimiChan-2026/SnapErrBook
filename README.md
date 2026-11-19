@@ -40,7 +40,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | W9 | T-70 ~ T-73 | DONE（PDF/打印/备份/AI） |
 | W10 | T-80 | DONE；T-81 待人类使用记录 |
 
-- 测试：**117 passed / 0 failed**（L2 + L3 冒烟/端到端）
+- 测试：**119 passed / 0 failed**（L2 + L3 冒烟/端到端）
 - 构建：`assembleDebug`、`assembleRelease` 均绿；`lintDebug` 0 error
 - 阶段 tag：`d0` `w1` … `w8`
 - 真机项（相机、权限、通知、打印、手感、帧率、OCR 实际效果）见 `MANUAL_TESTS.md`，只能由人类验证
