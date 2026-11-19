@@ -209,7 +209,8 @@ updated: 2026-11-20 00:40
 
 ## 全量重建校验（clean build）
 - `./gradlew clean` 后重新执行 `:app:assembleDebug` + 7 模块测试：**BUILD SUCCESSFUL in 29s**，**123 passed / 0 failed**（67 个任务命中内容哈希构建缓存）。
-- KSP 重新生成 `core/data/schemas/.../1.json`；APK 重新产出 62,081,338 B；`lintDebug` 仍为 BUILD SUCCESSFUL（0 error）。
+- KSP 重新生成 `core/data/schemas/.../1.json`；debug APK 62,081,338 B；`lintDebug` 仍为 BUILD SUCCESSFUL（0 error）。
+- clean 状态下 `:app:assembleRelease` → BUILD SUCCESSFUL（1m1s），`app-release-unsigned.apk` 57,067,940 B。
 - 说明：验证交付物不依赖增量产物；构建缓存按内容寻址，不影响正确性。
 
 ## 交付物静态校验（APK）
