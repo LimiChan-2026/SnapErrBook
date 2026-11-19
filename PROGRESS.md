@@ -54,5 +54,10 @@ updated: 2026-11-19 23:10
 - 新模块 `:core:segmentation`（纯 Kotlin JVM，无 Android 依赖）：`OcrModels.kt`（Box/OcrLine/OcrPage/QuestionDraft）、`QuestionNumber.kt`（5 类正则 + 中文数字转换）。
 - 验证：`./gradlew :core:segmentation:test` → `BUILD SUCCESSFUL in 17s`，**10 tests / 0 failed**；覆盖 阿拉伯数字（./、/．/））、全/半角括号、①..⑩、中文数字（含十一/二十/二十一）、第N题、行首空白、4 类反例。
 
+## T-11 OCR fixtures（DONE · L2）
+- `fixtures/OcrFixtures.kt`：10 个 fixture（F01 单栏 / F02 双栏 / F03 无题号 / F04 页码页眉 / F05 跨栏 / F06 公式行 / F07 中文数字 / F08 带圈 / F09 括号 / F10 混合+干扰行），带 expectedQuestionCount / expectedColumns / 题首行样式。
+- `FixtureSanityTest`：5 个用例（数量与 ID、行框在页内、题首样式、干扰行拒绝、题首数 ≤ 期望题数）。
+- 验证：`:core:segmentation:test` → **15 tests / 0 failed**（10 + 5）。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-005。
