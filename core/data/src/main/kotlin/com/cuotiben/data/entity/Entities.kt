@@ -73,13 +73,3 @@ data class OcrJobEntity(
     val createdAt: Long,
     val updatedAt: Long,
 )
-
-object OcrJobStatus {
-    const val QUEUED = "QUEUED"
-    const val PREPROCESSING = "PREPROCESSING"
-    const val RECOGNIZING = "RECOGNIZING"
-    const val SEGMENTING = "SEGMENTING"
-    const val DRAFT = "DRAFT"
-    const val DONE = "DONE"
-    const val FAILED = "FAILED"
-}

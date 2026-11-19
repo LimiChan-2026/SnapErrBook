@@ -26,3 +26,20 @@
 ## D-006 AGP 9 内置 Kotlin 下启用 KSP
 - 背景：KSP 通过 `kotlin.sourceSets` 注入生成目录，AGP 9 内置 Kotlin 默认禁止。
 - 决策：在项目 `gradle.properties` 设 `android.disallowKotlinSourceSets=false`（AGP 错误信息给出的官方开关），KSP 2.2.10-2.0.2 正常工作。
+
+## D-007 navigation-compose 2.9.8
+- 背景：`2.10.2` 的 AAR metadata 要求 compileSdk 37；AGP 9.0 最高 36。
+- 决策：使用 `2.9.8`，功能（NavHost/返回栈/saveState）满足需求。
+
+## D-008 ML Kit 中文 bundle
+- 依赖：`com.google.mlkit:text-recognition-chinese:16.0.1`（bundle 版，模型随 APK，离线可用）。
+- 体积：预计 +20 MB 左右（T-14 实测后更新）；许可：Google ML Kit 条款（非 Apache）。
+- 维护：Google 官方长期维护。
+
+## D-009 关闭 Gradle 并行
+- 背景：Windows 上 `org.gradle.parallel=true` 时 `:core:data:bundleLibCompileToJarDebug` 偶发 `classes.jar` 被占用。
+- 决策：项目级 `org.gradle.parallel=false`；构建稳定优先。
+
+## D-010 Room 以 api 暴露
+- 背景：`:app` 引用 `CuotiBenDatabase` 时需看到其父类 `RoomDatabase`。
+- 决策：`:core:data` 用 `api(libs.androidx.room.runtime)`。

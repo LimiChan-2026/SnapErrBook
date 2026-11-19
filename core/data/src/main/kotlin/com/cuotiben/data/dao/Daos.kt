@@ -65,6 +65,12 @@ interface QuestionDao {
     suspend fun activeCount(): Int
 
     @Query(
+        "SELECT * FROM questions WHERE deletedAt IS NULL " +
+            "ORDER BY createdAt DESC, id DESC LIMIT :limit OFFSET :offset",
+    )
+    fun pageFlow(limit: Int = 20, offset: Int = 0): Flow<List<QuestionEntity>>
+
+    @Query(
         "SELECT * FROM questions WHERE deletedAt IS NULL AND (" +
             "stemText LIKE '%' || :keyword || '%' OR " +
             "answerText LIKE '%' || :keyword || '%' OR " +

@@ -2,12 +2,12 @@ package com.cuotiben.data
 
 import androidx.room.Room
 import com.cuotiben.data.entity.OcrJobEntity
-import com.cuotiben.data.entity.OcrJobStatus
 import com.cuotiben.data.entity.QuestionEntity
 import com.cuotiben.data.entity.QuestionTagCrossRef
 import com.cuotiben.data.entity.ReviewLogEntity
 import com.cuotiben.data.entity.SubjectEntity
 import com.cuotiben.data.entity.TagEntity
+import com.cuotiben.domain.model.OcrJobStatuses
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -158,7 +158,7 @@ class DaoTest {
         val id = db.ocrJobDao().insert(
             OcrJobEntity(
                 imageUri = "file:///a.jpg",
-                status = OcrJobStatus.QUEUED,
+                status = OcrJobStatuses.QUEUED,
                 engineId = "mlkit-chinese",
                 createdAt = 1L,
                 updatedAt = 1L,
@@ -166,10 +166,10 @@ class DaoTest {
         )
         val job = db.ocrJobDao().byId(id)!!
         db.ocrJobDao().update(
-            job.copy(status = OcrJobStatus.DONE, rawJson = "[]", updatedAt = 2L),
+            job.copy(status = OcrJobStatuses.DONE, rawJson = "[]", updatedAt = 2L),
         )
-        assertEquals(OcrJobStatus.DONE, db.ocrJobDao().byId(id)?.status)
-        assertEquals(1, db.ocrJobDao().byStatus(OcrJobStatus.DONE).size)
+        assertEquals(OcrJobStatuses.DONE, db.ocrJobDao().byId(id)?.status)
+        assertEquals(1, db.ocrJobDao().byStatus(OcrJobStatuses.DONE).size)
         assertEquals(id, db.ocrJobDao().latest()?.id)
     }
 

@@ -10,37 +10,59 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.cuotiben.app.CuotiBenApplication
 import com.cuotiben.app.R
+import com.cuotiben.app.navigation.Routes
 import com.cuotiben.app.ui.screens.QuestionsScreen
 import com.cuotiben.app.ui.screens.ReviewScreen
 import com.cuotiben.app.ui.screens.ScanScreen
 import com.cuotiben.app.ui.screens.SettingsScreen
+import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
+import com.cuotiben.app.ui.viewmodel.ScanViewModel
 
-private enum class Tab(@param:DrawableRes val iconRes: Int, val labelRes: Int) {
-    Scan(R.drawable.ic_tab_scan, R.string.tab_scan),
-    Questions(R.drawable.ic_tab_questions, R.string.tab_questions),
-    Review(R.drawable.ic_tab_review, R.string.tab_review),
-    Settings(R.drawable.ic_tab_settings, R.string.tab_settings),
+private enum class Tab(
+    val route: String,
+    @param:DrawableRes val iconRes: Int,
+    val labelRes: Int,
+) {
+    Scan(Routes.SCAN, R.drawable.ic_tab_scan, R.string.tab_scan),
+    Questions(Routes.QUESTIONS, R.drawable.ic_tab_questions, R.string.tab_questions),
+    Review(Routes.REVIEW, R.drawable.ic_tab_review, R.string.tab_review),
+    Settings(Routes.SETTINGS, R.drawable.ic_tab_settings, R.string.tab_settings),
 }
 
 @Composable
 fun CuotiBenApp() {
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = Tab.entries
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val container = (LocalContext.current.applicationContext as CuotiBenApplication).container
+
+    val switchTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
         bottomBar = {
             NavigationBar {
-                tabs.forEachIndexed { index, tab ->
+                Tab.entries.forEach { tab ->
                     NavigationBarItem(
-                        selected = selected == index,
-                        onClick = { selected = index },
+                        selected = currentRoute == tab.route,
+                        onClick = { switchTab(tab.route) },
                         icon = {
                             Icon(
                                 painter = painterResource(tab.iconRes),
@@ -53,17 +75,23 @@ fun CuotiBenApp() {
             }
         },
     ) { innerPadding ->
-        androidx.compose.foundation.layout.Box(
+        NavHost(
+            navController = navController,
+            startDestination = Routes.SCAN,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            when (tabs[selected]) {
-                Tab.Scan -> ScanScreen()
-                Tab.Questions -> QuestionsScreen()
-                Tab.Review -> ReviewScreen()
-                Tab.Settings -> SettingsScreen()
+            composable(Routes.SCAN) {
+                val vm: ScanViewModel = viewModel(factory = ScanViewModel.factory(container))
+                ScanScreen(viewModel = vm, onSaved = { switchTab(Routes.QUESTIONS) })
             }
+            composable(Routes.QUESTIONS) {
+                val vm: QuestionsViewModel = viewModel(factory = QuestionsViewModel.factory(container))
+                QuestionsScreen(viewModel = vm)
+            }
+            composable(Routes.REVIEW) { ReviewScreen() }
+            composable(Routes.SETTINGS) { SettingsScreen() }
         }
     }
 }

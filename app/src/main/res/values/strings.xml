@@ -8,6 +8,9 @@
 
     <string name="scan_empty_title">拍照录题</string>
     <string name="scan_empty_desc">拍一张试卷，自动识别文字并切成单题</string>
+    <string name="scan_sample_button">用内置样题体验</string>
+    <string name="scan_working">正在识别并切题…</string>
+    <string name="scan_failed">识别失败：%1$s</string>
     <string name="questions_empty_title">还没有错题</string>
     <string name="questions_empty_desc">拍照或导入试卷后，题目会出现在这里</string>
     <string name="review_empty_title">今日没有待复习</string>

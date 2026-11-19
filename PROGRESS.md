@@ -76,5 +76,18 @@ updated: 2026-11-19 23:10
 - 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL in 22s`。
 - 视觉与深色可读性 → **L4 待手测：M-01**。
 
+## T-22 导航接线（DONE · L1）
+- navigation-compose `2.9.8`（2.10.x 要求 compileSdk 37，降档，D-007）；4 条路由（scan/questions/review/settings），底部栏选中态跟随返回栈，`popUpTo(startDestination)+saveState/restoreState+launchSingleTop`。
+- 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL in 17s`；返回栈行为 → **L4 待手测：M-02**。
+
+## T-23 垂直切片（DONE · L1；真机待手测）
+- 新增 `:core:domain`（纯 Kotlin：模型 + 3 个仓库接口）与 `:core:ocr`（`OcrEngine` + ML Kit 中文 bundle 实现）。
+- `:core:data` 增加 `RepositoryImpls` + `EntityMappers`；`QuestionDao.pageFlow`；Room 改为 `api` 暴露。
+- `:app` 增加 `AppContainer`（持有 DB/仓库/OCR/切题器）、`CuotiBenApplication`、`QuestionsViewModel`、`ScanViewModel`；拍照页按钮「用内置样题体验」→ 解码 `assets/sample_exam.png` → ML Kit → 切题 → 写 `questions` → 自动跳到错题页列表。
+- 内置样题由 `scripts/tools/GenSample.java` 生成（1240×1754，3 道题 + 答案行）。
+- 依赖：ML Kit `text-recognition-chinese:16.0.1`（bundle，离线）；新增约 20 MB 体积，Apache-2.0/Google ML Kit 条款。
+- 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL in 12s`；`:core:segmentation:test :core:data:testDebugUnitTest` → **36 tests / 0 failed**。
+- 真机链路 → **L4 待手测：M-03**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。
