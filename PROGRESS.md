@@ -3,9 +3,9 @@ phase: D0
 next_task: T-10
 blocked: []
 pending_tests: [M-01]
-last_green: 15a9716
+last_green: 18612da
 last_verify: 2026-11-19 ./scripts/verify.sh -> BUILD SUCCESSFUL (2s, test NO-SOURCE)
-updated: 2026-11-19 23:05
+updated: 2026-11-19 23:10
 -->
 
 # 进度
@@ -46,8 +46,9 @@ updated: 2026-11-19 23:05
 - 新增 `AGENTS.md`、`DECISIONS.md`、`BACKLOG.md`、`MANUAL_TESTS.md`、`scripts/verify.sh`；`TASKS.md`/`PROGRESS.md` 已落地。
 - 验证：`./scripts/verify.sh` → `BUILD SUCCESSFUL in 2s`（`testDebugUnitTest NO-SOURCE`）。
 
-## T-03 git 初始化（DOING）
-- `git init` 完成；3 个提交计划：骨架 / 治理文件 / 状态收尾；tag `d0`。
+## T-03 git 初始化（DONE）
+- 提交 1 `15a9716` 骨架；提交 2 `18612da` 治理文件；提交 3 状态收尾；tag `d0`。
+- `.gitignore` 覆盖 `local.properties`、`build/`、`.gradle/`、`.kotlin/`、`*.apk`、keystore。
 
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-005。

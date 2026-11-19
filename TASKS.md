@@ -9,7 +9,7 @@
 | T-01a | 最小工程：framework Activity + 单 TextView，无第三方依赖 | `assembleDebug` 绿，APK 可装 | 是 | T-00 | DONE |
 | T-01b | 加 Compose（BOM 解析见执行书附录 C）+ 4 空 Tab + M3 主题 | 同上 + 启动不崩 | 是 | T-01a | DONE（L1；启动待 M-01） |
 | T-02 | 落地 `AGENTS.md`、`TASKS.md`、`PROGRESS.md`、`DECISIONS.md`、`BACKLOG.md`、`MANUAL_TESTS.md`、`scripts/verify.sh` | 文件齐；`verify.sh` 可跑 | 否 | T-01b | DONE |
-| T-03 | `git init`、`.gitignore`、首次提交、tag `d0` | 3 个 commit，status 干净 | 否 | T-02 | DOING |
+| T-03 | `git init`、`.gitignore`、首次提交、tag `d0` | 3 个 commit，status 干净 | 否 | T-02 | DONE |
 | T-10 | `core:segmentation` 数据模型 + 题号正则 v0 | 单测覆盖 6 类题号样式 | 否 | T-03 | TODO |
 | T-11 | 10 个 OCR fixture + 测试（正常/双栏/无题号/页码/跨栏/公式行） | 测试报告：通过/失败用例 | 否 | T-10 | TODO |
 | T-12 | 行距聚类 + 分栏检测 + 归组 | 双栏用例通过 | 否 | T-11 | TODO |
