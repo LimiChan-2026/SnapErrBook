@@ -36,4 +36,10 @@
     <string name="crop_cancel">取消</string>
     <string name="crop_hint">拖动四角圆点贴合纸张边缘</string>
     <string name="crop_no_image">没有待处理的图片</string>
+    <string name="scan_camera_button">拍照</string>
+    <string name="camera_permission_title">需要相机权限</string>
+    <string name="camera_permission_desc">用于拍摄试卷；拒绝只会影响拍照，仍可从相册导入</string>
+    <string name="camera_grant">允许使用相机</string>
+    <string name="camera_shutter">拍摄</string>
+    <string name="camera_error">相机不可用：%1$s</string>
 </resources>

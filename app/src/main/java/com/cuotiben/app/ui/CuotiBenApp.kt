@@ -23,6 +23,7 @@ import androidx.navigation.compose.rememberNavController
 import com.cuotiben.app.CuotiBenApplication
 import com.cuotiben.app.R
 import com.cuotiben.app.navigation.Routes
+import com.cuotiben.app.ui.screens.CameraScreen
 import com.cuotiben.app.ui.screens.CropScreen
 import com.cuotiben.app.ui.screens.QuestionsScreen
 import com.cuotiben.app.ui.screens.ReviewScreen
@@ -90,11 +91,21 @@ fun CuotiBenApp() {
                     viewModel = vm,
                     onSaved = { switchTab(Routes.QUESTIONS) },
                     onNeedsCrop = { navController.navigate(Routes.CROP) },
+                    onOpenCamera = { navController.navigate(Routes.CAMERA) },
                 )
             }
             composable(Routes.QUESTIONS) {
                 val vm: QuestionsViewModel = viewModel(factory = QuestionsViewModel.factory(container))
                 QuestionsScreen(viewModel = vm)
+            }
+            composable(Routes.CAMERA) {
+                CameraScreen(
+                    onCaptured = {
+                        navController.navigate(Routes.CROP) {
+                            popUpTo(Routes.CAMERA) { inclusive = true }
+                        }
+                    },
+                )
             }
             composable(Routes.CROP) {
                 val vm: CropViewModel = viewModel(factory = CropViewModel.factory(container))

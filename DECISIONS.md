@@ -52,3 +52,7 @@
 ## D-012 图片存储格式
 - 主图 WebP 80、长边 ≤1600；缩略图长边 ≤256；路径相对 `filesDir`，防穿越。
 - Android 10+ 用 `WEBP_LOSSY`，以下用旧 `WEBP`。
+
+## D-013 CameraX 1.6.2
+- 选择 `1.6.2`（非最新 1.7.0），与 compileSdk 36 / AGP 9.0 组合可用。
+- 拍照用 `OnImageCapturedCallback` + `rotationDegrees` 旋正，避免引入 exifinterface 依赖。

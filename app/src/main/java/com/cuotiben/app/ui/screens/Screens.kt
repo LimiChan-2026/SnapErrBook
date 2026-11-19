@@ -20,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +43,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun ScanScreen(viewModel: ScanViewModel, onSaved: () -> Unit, onNeedsCrop: () -> Unit) {
+fun ScanScreen(
+    viewModel: ScanViewModel,
+    onSaved: () -> Unit,
+    onNeedsCrop: () -> Unit,
+    onOpenCamera: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state) {
@@ -76,19 +82,25 @@ fun ScanScreen(viewModel: ScanViewModel, onSaved: () -> Unit, onNeedsCrop: () ->
                     ) { uri -> if (uri != null) viewModel.scanUri(uri) }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Button(
+                            onClick = onOpenCamera,
+                            enabled = state !is ScanUiState.Working,
+                        ) {
+                            Text(stringResource(R.string.scan_camera_button))
+                        }
+                        OutlinedButton(
                             onClick = {
                                 picker.launch(
                                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                                 )
                             },
                             enabled = state !is ScanUiState.Working,
+                            modifier = Modifier.padding(top = 8.dp),
                         ) {
                             Text(stringResource(R.string.scan_import_button))
                         }
-                        OutlinedButton(
+                        TextButton(
                             onClick = viewModel::scanBuiltInSample,
                             enabled = state !is ScanUiState.Working,
-                            modifier = Modifier.padding(top = 8.dp),
                         ) {
                             Text(stringResource(R.string.scan_sample_button))
                         }

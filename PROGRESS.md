@@ -113,5 +113,10 @@ updated: 2026-11-19 23:10
 - 流水线：OCR 前生成「灰度+去阴影」副本，原图仍按原样存储。
 - 验证：`:core:image:test` → **20 tests / 0 failed**；3 组真实光照 → **L4 待手测：M-05**。
 
+## T-30 CameraX（DONE · L1）
+- 依赖 CameraX `1.6.2`（core/camera2/lifecycle/view）；`CAMERA` 权限 + `camera.any` 非必需特性。
+- 拍照页：权限未授予时显示说明与「允许使用相机」，授予后 PreviewView 预览；快门用 `takePicture(OnImageCapturedCallback)` 取 ImageProxy→Bitmap→按 rotationDegrees 旋正→缩到 1600→进入校正页。
+- 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL in 1m 18s`；预览/拍照/拒绝权限 → **L4 待手测：M-06**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。
