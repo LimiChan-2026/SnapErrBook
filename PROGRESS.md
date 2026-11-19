@@ -210,6 +210,7 @@ updated: 2026-11-20 00:40
 ## L3 冒烟（AI 自证，不替代 L4）
 - `AppStartupTest`：真实 `CuotiBenApplication` + `MainActivity` 启动、首帧组合、content 有子 View —— **2 passed**。
 - `NavigationSmokeTest`（Compose + Robolectric）：默认「拍照」→ 错题（搜索框）→ 复习（空态）→ 设置（科目管理）→ 拍照 —— **1 passed**。
+- `ResultFlowTest`（Compose + Robolectric 端到端，假 OCR 引擎）：内置样题 → 切题结果 3 卡 → 拆分变 4 卡 → 删除 1 卡 → 保存 → 会话清空并跳转错题列表 —— **2 passed**。
 - `:app:lintDebug`：**0 error**（26 warnings：版本更新提示、KTX 建议等，均不处理：执行书禁止升级依赖）。
 - 启动崩溃风险已降低：提醒调度失败改为记录日志，不再影响启动。
 - 说明：真机视觉/权限/相机仍只能 L4 手测。

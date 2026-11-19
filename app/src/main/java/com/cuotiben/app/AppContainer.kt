@@ -35,7 +35,8 @@ class AppContainer(context: Context) {
     val tagRepository: TagRepository = TagRepositoryImpl(database.tagDao())
     val reviewRepository: ReviewRepository = ReviewRepositoryImpl(database.reviewLogDao())
 
-    val ocrEngine: OcrEngine = MlKitOcrEngine()
+    /** 便于 L3 测试替换为假引擎；生产代码不替换。 */
+    var ocrEngine: OcrEngine = MlKitOcrEngine()
     val segmenter: QuestionSegmenter = QuestionSegmenter()
 
     val pendingImageStore = com.cuotiben.app.image.PendingImageStore(appContext)

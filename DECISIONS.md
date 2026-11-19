@@ -68,3 +68,7 @@
 ## D-016 Robolectric 测试使用空 Application
 - 背景：`CuotiBenApplication.onCreate` 会调度 WorkManager，Robolectric 下未初始化导致测试失败。
 - 决策：app 模块的 Robolectric 测试用 `@Config(application = android.app.Application::class)`，不启动真实 Application。
+
+## D-017 OCR 引擎可替换（测试用）
+- `AppContainer.ocrEngine` 改为 `var`，仅用于 Robolectric L3 端到端测试注入假引擎；生产代码不替换。
+- 目的：在没有 ML Kit 运行时的 JVM 环境验证「切题结果 → 编辑 → 入库」链路。
