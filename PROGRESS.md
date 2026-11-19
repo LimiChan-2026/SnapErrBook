@@ -221,7 +221,8 @@ updated: 2026-11-20 00:40
 - PDF：`PdfDocument.startPage` 在 Robolectric 下直接抛 `document is closed`，渲染路径无法在 JVM 验证（排版已由 :core:export 的 9 个用例覆盖，渲染留 M-14 真机）。
 - `SearchAndTrashFlowTest`（Compose + Robolectric 端到端）：搜索「函数」过滤命中、科目 chip 过滤、软删除→回收站→恢复→彻底删除/清空 —— **2 passed**。
 - `CropPipelineTest`（Robolectric + NATIVE graphics）：合成「深底白纸」→ 四角检测误差 <5% → 透视校正 → 假 OCR/切题 → 会话 3 题 —— **1 passed**。
-- 合计：**120 passed / 0 failed**（7 模块）。
+- `ReminderNotificationTest`（Robolectric）：有通知权限时写入渠道 `review_reminder`、内容含到期数；无权限时静默跳过 —— **2 passed**。
+- 合计：**123 passed / 0 failed**（7 模块）。
 - `:app:lintDebug`：**0 error**（26 warnings：版本更新提示、KTX 建议等，均不处理：执行书禁止升级依赖）。
 - 启动崩溃风险已降低：提醒调度失败改为记录日志，不再影响启动。
 - 说明：真机视觉/权限/相机仍只能 L4 手测。
