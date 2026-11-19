@@ -1,0 +1,53 @@
+<!-- RUN_STATE
+phase: D0
+next_task: T-10
+blocked: []
+pending_tests: [M-01]
+last_green: 15a9716
+last_verify: 2026-11-19 ./scripts/verify.sh -> BUILD SUCCESSFUL (2s, test NO-SOURCE)
+updated: 2026-11-19 23:05
+-->
+
+# 进度
+
+## T-00 环境探测（DONE · 只读）
+| 项 | 实测 |
+|---|---|
+| JDK | 21.0.10，`JAVA_HOME=D:\Environment\JDK\jdk-21.0.10` |
+| Android SDK | `D:\Environment\Android\SDK`，`ANDROID_HOME` 为空（已写 `local.properties`） |
+| platforms | `android-34`、`android-36.1`（无 `android-36`） |
+| build-tools | 34.0.0、36.0.0、36.1.0 |
+| Gradle 缓存 | 8.7、8.13、9.2.1 |
+| AGP / Kotlin 缓存 | 9.0.0 / 2.2.10 |
+| adb | 37.0.0，0 设备 |
+| AVD | 无 |
+| Git | 2.33.0 |
+
+## T-01a 最小工程（DONE · L1）
+- 关键决策：AGP 9.0 内置 Kotlin，**不 apply `org.jetbrains.kotlin.android`**（会与内置 `kotlin` 扩展冲突）。
+- 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL in 4m 56s`。
+- APK：`app/build/outputs/apk/debug/app-debug.apk`（845,002 B）。
+
+## T-01b Compose + 4 Tab + M3 主题（DONE · L1）
+计划：
+1. 解析 Compose BOM；2. 写 `libs.versions.toml`；3. 开 `buildFeatures.compose` + compose 编译器插件；
+4. M3 主题（seed `#4F6BED`、动态取色、深色）+ 4 Tab；5. 构建验证 + 手测。
+
+过程与修复：
+- 网络：dl.google.com 大文件被限速 ~1.6 KB/s → 人类更换代理；Gradle JVM 不读 Windows 系统代理，故在项目 `gradle.properties` 加 `systemProp.http(s).proxy*`（127.0.0.1:7897，见 D-004）。下载恢复。
+- 依赖：BOM `2026.09.00`（Compose 1.12.1）与 `lifecycle 2.11.0` 要求 AGP 9.1 → 按附录 C 降档：BOM `2026.05.01`（Compose 1.11.2）+ `lifecycle 2.10.0`；`core-ktx` 降 `1.17.0`（D-002/D-003）。
+- 图标：不使用 `material-icons-core`（白名单外），改本地 vector drawable（D-005）。
+- 一次 XML 手误（sed 删 tint 行吞掉 `>`）导致 `parseDebugLocalResources` 失败，已修正。
+
+验证：`./gradlew :app:assembleDebug` → **BUILD SUCCESSFUL in 35s**；APK 11,488,567 B。
+设备：启动不崩 → **L4 待手测：见 MANUAL_TESTS M-01**（本机 0 设备、无 AVD）。
+
+## T-02 治理文件与验收脚本（DONE · 文件齐 + 脚本可跑）
+- 新增 `AGENTS.md`、`DECISIONS.md`、`BACKLOG.md`、`MANUAL_TESTS.md`、`scripts/verify.sh`；`TASKS.md`/`PROGRESS.md` 已落地。
+- 验证：`./scripts/verify.sh` → `BUILD SUCCESSFUL in 2s`（`testDebugUnitTest NO-SOURCE`）。
+
+## T-03 git 初始化（DOING）
+- `git init` 完成；3 个提交计划：骨架 / 治理文件 / 状态收尾；tag `d0`。
+
+## 决策记录
+见 `DECISIONS.md` D-001 ~ D-005。
