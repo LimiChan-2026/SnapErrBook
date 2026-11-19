@@ -10,7 +10,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
@@ -38,13 +42,20 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun ScanScreen(viewModel: ScanViewModel, onSaved: () -> Unit) {
+fun ScanScreen(viewModel: ScanViewModel, onSaved: () -> Unit, onNeedsCrop: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state) {
-        if (state is ScanUiState.Done) {
-            viewModel.reset()
-            onSaved()
+        when (state) {
+            is ScanUiState.Done -> {
+                viewModel.reset()
+                onSaved()
+            }
+            is ScanUiState.NeedsCrop -> {
+                viewModel.reset()
+                onNeedsCrop()
+            }
+            else -> Unit
         }
     }
 
@@ -60,11 +71,27 @@ fun ScanScreen(viewModel: ScanViewModel, onSaved: () -> Unit) {
                 icon = painterResource(R.drawable.ic_tab_scan),
                 modifier = Modifier.weight(1f, fill = false),
                 action = {
-                    Button(
-                        onClick = viewModel::scanBuiltInSample,
-                        enabled = state !is ScanUiState.Working,
-                    ) {
-                        Text(stringResource(R.string.scan_sample_button))
+                    val picker = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.PickVisualMedia(),
+                    ) { uri -> if (uri != null) viewModel.scanUri(uri) }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Button(
+                            onClick = {
+                                picker.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                )
+                            },
+                            enabled = state !is ScanUiState.Working,
+                        ) {
+                            Text(stringResource(R.string.scan_import_button))
+                        }
+                        OutlinedButton(
+                            onClick = viewModel::scanBuiltInSample,
+                            enabled = state !is ScanUiState.Working,
+                            modifier = Modifier.padding(top = 8.dp),
+                        ) {
+                            Text(stringResource(R.string.scan_sample_button))
+                        }
                     }
                 },
             )

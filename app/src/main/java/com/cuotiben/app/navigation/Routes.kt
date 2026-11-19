@@ -5,4 +5,5 @@ object Routes {
     const val QUESTIONS = "questions"
     const val REVIEW = "review"
     const val SETTINGS = "settings"
+    const val CROP = "crop"
 }

@@ -43,3 +43,12 @@
 ## D-010 Room 以 api 暴露
 - 背景：`:app` 引用 `CuotiBenDatabase` 时需看到其父类 `RoomDatabase`。
 - 决策：`:core:data` 用 `api(libs.androidx.room.runtime)`。
+
+## D-011 新增 :core:image（纯 Kotlin 算法层）
+- 背景：四角检测/透视校正/增强需要可单测的纯算法。
+- 决策：`:core:image` 不依赖 Android（GrayImage/Quad/QuadDetector/PerspectiveWarper/Enhancer），Bitmap 转换留在 `:app`。
+- 依赖白名单：无新增第三方库。
+
+## D-012 图片存储格式
+- 主图 WebP 80、长边 ≤1600；缩略图长边 ≤256；路径相对 `filesDir`，防穿越。
+- Android 10+ 用 `WEBP_LOSSY`，以下用旧 `WEBP`。

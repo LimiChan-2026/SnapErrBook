@@ -32,7 +32,12 @@ class AppContainer(context: Context) {
     val ocrEngine: OcrEngine = MlKitOcrEngine()
     val segmenter: QuestionSegmenter = QuestionSegmenter()
 
+    val pendingImageStore = com.cuotiben.app.image.PendingImageStore(appContext)
+    val imageStore = com.cuotiben.app.image.ImageStore(appContext)
+    val scanPipeline by lazy { com.cuotiben.app.scan.ScanPipeline(this) }
+
     val assets get() = appContext.assets
+    val contentResolver get() = appContext.contentResolver
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

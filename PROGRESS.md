@@ -89,5 +89,24 @@ updated: 2026-11-19 23:10
 - 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL in 12s`；`:core:segmentation:test :core:data:testDebugUnitTest` → **36 tests / 0 failed**。
 - 真机链路 → **L4 待手测：M-03**。
 
+## T-31 Photo Picker 导入（DONE · L1）
+- 拍照页新增「从相册选择图片」（`PickVisualMedia`，无需 READ_MEDIA_* 权限）；选图后落盘到 cache 待校正位并进入校正页。
+- 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL`；真机 → **L4 待手测：M-04**。
+
+## T-32 四角检测（DONE · L2）
+- 新模块 `:core:image`（纯 Kotlin）：`GrayImage`、`Quad`、`QuadDetector`（Otsu → 最大亮连通域 → 四极值点）。
+- 10 个合成图用例：轴对齐 / 旋转 30° / 透视梯形 / 带文字横条 / 低对比 / 满幅 / 全暗返回 null / 小亮斑返回 null / Otsu / 面积。
+- 验证：`:core:image:test` → **10 tests / 0 failed**。
+
+## T-33 透视校正 + 手动拖角（DONE · L2 + L1）
+- `PerspectiveWarper`（纯 Kotlin 单应矩阵 + 双线性采样，5 个用例：恒等、子区域提取、缩放、透视、越界背景）。
+- 校正页：图片自适应显示、四角圆点可拖（命中 64px）、重置/取消/确认；确认后按四边形尺寸 warp 并送 OCR 流水线。
+- 验证：`:core:image:test` → **15 tests / 0 failed**；`:app:assembleDebug` 绿；拖角手感 → **L4 待手测：M-04**。
+
+## T-35 图片存储与缩略图（DONE · L2/Robolectric）
+- `ImageStore`：`files/images/`（长边 1600、WebP 80）+ `files/thumbs/`（长边 256）；数据库存相对路径；防目录穿越。
+- `ScanPipeline` 按切题 bbox 裁剪每题图片后入库（`imagePath`）。
+- 验证：`:app:testDebugUnitTest` → **7 tests / 0 failed**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。

@@ -9,6 +9,7 @@
     <string name="scan_empty_title">拍照录题</string>
     <string name="scan_empty_desc">拍一张试卷，自动识别文字并切成单题</string>
     <string name="scan_sample_button">用内置样题体验</string>
+    <string name="scan_import_button">从相册选择图片</string>
     <string name="scan_working">正在识别并切题…</string>
     <string name="scan_failed">识别失败：%1$s</string>
     <string name="questions_empty_title">还没有错题</string>
@@ -29,4 +30,10 @@
     <string name="settings_ai">AI 分析</string>
     <string name="settings_ai_desc">默认关闭，需自行配置</string>
     <string name="settings_version">版本 %1$s</string>
+    <string name="crop_title">调整边框</string>
+    <string name="crop_reset">重置</string>
+    <string name="crop_confirm">确认并识别</string>
+    <string name="crop_cancel">取消</string>
+    <string name="crop_hint">拖动四角圆点贴合纸张边缘</string>
+    <string name="crop_no_image">没有待处理的图片</string>
 </resources>
