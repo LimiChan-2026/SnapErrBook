@@ -12,7 +12,7 @@
 | T-03 | `git init`、`.gitignore`、首次提交、tag `d0` | 3 个 commit，status 干净 | 否 | T-02 | DONE |
 | T-10 | `core:segmentation` 数据模型 + 题号正则 v0 | 单测覆盖 6 类题号样式 | 否 | T-03 | DONE（L2 10 passed） |
 | T-11 | 10 个 OCR fixture + 测试（正常/双栏/无题号/页码/跨栏/公式行） | 测试报告：通过/失败用例 | 否 | T-10 | DONE（L2 15 passed） |
-| T-12 | 行距聚类 + 分栏检测 + 归组 | 双栏用例通过 | 否 | T-11 | TODO |
+| T-12 | 行距聚类 + 分栏检测 + 归组 | 双栏用例通过 | 否 | T-11 | DONE（L2 26 passed） |
 | T-13 | ML Kit 探针页（debug 入口：选图 → 文本 + 耗时） | 真机返回文本，耗时可见 | 是 | T-01b | TODO |
 | T-14 | 包体与耗时实测 | 表格：APK 体积/单页耗时/内存峰值 | 是 | T-13 | TODO |
 | T-20 | Room v1：6 个 Entity + DAO + 迁移测试 | DAO 测试全绿 | 否 | T-03 | TODO |

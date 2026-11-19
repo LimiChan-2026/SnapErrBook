@@ -59,5 +59,10 @@ updated: 2026-11-19 23:10
 - `FixtureSanityTest`：5 个用例（数量与 ID、行框在页内、题首样式、干扰行拒绝、题首数 ≤ 期望题数）。
 - 验证：`:core:segmentation:test` → **15 tests / 0 failed**（10 + 5）。
 
+## T-12 行距聚类 + 分栏 + 归组（DONE · L2）
+- `QuestionSegmenter`：行高中位数、栏内按 (top,left) 排序；30%~70% 扫描空白带判双栏（容忍 10% 跨栏行）；题号为主切点、gap>1.8·hMed 为次切点、缩进/小间距为续行；页码/页眉页脚过滤；置信度 <0.5 整页一题；bbox = union + 8px 且裁剪到页内。
+- 新增 `QuestionSegmenterTest` 11 个用例：10 个 fixture 全部题数符合期望（含双栏阅读顺序、跨栏行不增题、公式行不切题、页眉页脚剔除、空页、单行）。
+- 验证：`:core:segmentation:test` → **26 tests / 0 failed**（5 + 11 + 10）。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-005。
