@@ -47,6 +47,16 @@ fun ProbeScreen(viewModel: ProbeViewModel) {
                     text = stringResource(R.string.probe_result, state.engineId, state.elapsedMs, state.lines.size),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                Text(
+                    text = stringResource(
+                        R.string.probe_memory,
+                        state.pssBeforeMb,
+                        state.pssAfterMb,
+                        state.nativeHeapMb,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             state.error?.let {
                 Text(text = it, color = MaterialTheme.colorScheme.error)

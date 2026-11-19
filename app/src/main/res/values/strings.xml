@@ -127,4 +127,5 @@
     <string name="probe_title">OCR 探针（debug）</string>
     <string name="probe_run">用内置样题识别</string>
     <string name="probe_result">引擎 %1$s · 耗时 %2$d ms · %3$d 行</string>
+    <string name="probe_memory">PSS：识别前 %1$.1f MB → 识别后 %2$.1f MB；原生堆 %3$.1f MB</string>
 </resources>
