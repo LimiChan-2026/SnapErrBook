@@ -24,7 +24,6 @@
     <string name="settings_subjects_desc">语文 / 数学 / 英语 …</string>
     <string name="settings_tags">标签管理</string>
     <string name="settings_tags_desc">给题目打标签</string>
-    <string name="settings_backup">备份与恢复</string>
     <string name="settings_backup_desc">导出 ZIP 到 Documents/错题本备份</string>
     <string name="settings_print">打印与导出</string>
     <string name="settings_print_desc">A4 竖版 PDF</string>
@@ -57,7 +56,6 @@
     <string name="edit_answer">答案（可空）</string>
     <string name="edit_analysis">解析（可空）</string>
     <string name="edit_save">保存</string>
-    <string name="edit_subject">科目</string>
     <string name="scan_resume">恢复未完成的录入（%1$d 题）</string>
     <string name="questions_search_hint">搜索题干 / 答案 / 解析</string>
     <string name="questions_all">全部</string>

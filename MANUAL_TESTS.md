@@ -13,7 +13,7 @@
 预期：启动无崩溃；4 个 Tab 均可见可点；深色模式文字可读
 失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
 
-状态：待手测
+状态：待手测（L3 已自检：Robolectric 启动 + 4 Tab 切换通过；视觉/权限仍需真机）
 
 ## M-02 底部导航与返回栈（T-22）
 准备：已安装 latest debug APK
@@ -24,7 +24,7 @@
 预期：4 页都能打开且标题正确；返回键不会闪退；第 3 步后仍停在应用内或按系统预期退出
 失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
 
-状态：待手测
+状态：待手测（L3 已自检：默认拍照页 → 4 Tab 切换通过；返回栈手感仍需真机）
 
 ## M-03 内置样题垂直切片（T-23）
 准备：已安装 latest debug APK；首次启动

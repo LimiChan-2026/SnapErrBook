@@ -111,6 +111,12 @@ fun ResultScreen(
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
+                Text(
+                    text = stringResource(R.string.result_boundary_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
                 if (state.subjects.isNotEmpty()) {
                     Row(
                         modifier = Modifier
