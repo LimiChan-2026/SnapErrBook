@@ -108,5 +108,10 @@ updated: 2026-11-19 23:10
 - `ScanPipeline` 按切题 bbox 裁剪每题图片后入库（`imagePath`）。
 - 验证：`:app:testDebugUnitTest` → **7 tests / 0 failed**。
 
+## T-34 图像增强（DONE · L2）
+- `ImageEnhancer`：灰度、积分图局部均值去阴影、自适应阈值；5 个用例（均匀/渐变阴影/低对比/阴影+阈值/灰度公式）。
+- 流水线：OCR 前生成「灰度+去阴影」副本，原图仍按原样存储。
+- 验证：`:core:image:test` → **20 tests / 0 failed**；3 组真实光照 → **L4 待手测：M-05**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。
