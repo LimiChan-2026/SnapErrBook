@@ -1,7 +1,6 @@
 package com.cuotiben.app.ui
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -14,13 +13,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.cuotiben.app.R
+import com.cuotiben.app.ui.screens.QuestionsScreen
+import com.cuotiben.app.ui.screens.ReviewScreen
+import com.cuotiben.app.ui.screens.ScanScreen
+import com.cuotiben.app.ui.screens.SettingsScreen
 
 private enum class Tab(@param:DrawableRes val iconRes: Int, val labelRes: Int) {
     Scan(R.drawable.ic_tab_scan, R.string.tab_scan),
@@ -53,17 +53,17 @@ fun CuotiBenApp() {
             }
         },
     ) { innerPadding ->
-        Box(
+        androidx.compose.foundation.layout.Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            contentAlignment = Alignment.Center,
+                .padding(innerPadding),
         ) {
-            Text(
-                text = stringResource(tabs[selected].labelRes),
-                textAlign = TextAlign.Center,
-            )
+            when (tabs[selected]) {
+                Tab.Scan -> ScanScreen()
+                Tab.Questions -> QuestionsScreen()
+                Tab.Review -> ReviewScreen()
+                Tab.Settings -> SettingsScreen()
+            }
         }
     }
 }

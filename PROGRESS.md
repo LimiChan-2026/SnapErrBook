@@ -70,5 +70,11 @@ updated: 2026-11-19 23:10
 - KSP：`2.2.10-2.0.2`；AGP 9 内置 Kotlin 需 `android.disallowKotlinSourceSets=false`（AGP 官方开关，见 D-006）。
 - 验证：`:core:data:testDebugUnitTest` → `BUILD SUCCESSFUL in 15m 35s`，**10 tests / 0 failed**（Robolectric 内存库：CRUD、今日队列过滤/上限、软删除恢复彻底删除、中文搜索、复习日志、标签关联、OCR 任务状态机、分页）；`core/data/schemas/.../1.json` 已生成。
 
+## T-21 主题与组件骨架（DONE · L1）
+- 新增 `ui/components/Components.kt`（CuotiBenTopBar / EmptyState / ScreenContainer，零状态栏重复 inset）与 4 个页面骨架（拍照/错题/复习空态，设置页 2 组列表项）。
+- 深色：沿用 T-01b 的 M3 深浅两套色板 + Android 12 动态取色。
+- 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL in 22s`。
+- 视觉与深色可读性 → **L4 待手测：M-01**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。
