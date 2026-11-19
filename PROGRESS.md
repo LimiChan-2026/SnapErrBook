@@ -50,5 +50,9 @@ updated: 2026-11-19 23:10
 - 提交 1 `15a9716` 骨架；提交 2 `18612da` 治理文件；提交 3 状态收尾；tag `d0`。
 - `.gitignore` 覆盖 `local.properties`、`build/`、`.gradle/`、`.kotlin/`、`*.apk`、keystore。
 
+## T-10 切题数据模型 + 题号正则（DONE · L2）
+- 新模块 `:core:segmentation`（纯 Kotlin JVM，无 Android 依赖）：`OcrModels.kt`（Box/OcrLine/OcrPage/QuestionDraft）、`QuestionNumber.kt`（5 类正则 + 中文数字转换）。
+- 验证：`./gradlew :core:segmentation:test` → `BUILD SUCCESSFUL in 17s`，**10 tests / 0 failed**；覆盖 阿拉伯数字（./、/．/））、全/半角括号、①..⑩、中文数字（含十一/二十/二十一）、第N题、行首空白、4 类反例。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-005。
