@@ -47,7 +47,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## 手动测试
 
-`MANUAL_TESTS.md` 中有 M-01 ~ M-18 共 18 条编号用例。走完回一行即可，例如：
+接上设备后先跑一键辅助脚本（安装 + 冷启动计时 + 截图 + logcat + meminfo）：
+
+```bash
+./scripts/manual-test-helper.sh
+```
+
+然后按 `MANUAL_TESTS.md` 走 M-01 ~ M-18 共 18 条编号用例。走完回一行即可，例如：
 
 ```
 1通过 2通过 3失败:列表空 其余未测

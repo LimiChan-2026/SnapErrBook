@@ -1,5 +1,7 @@
 # 手测队列
 
+> 有设备时先跑 `./scripts/manual-test-helper.sh`：安装 APK、记录冷启动耗时（T-14）、抓首屏截图/logcat/meminfo。
+
 状态：`待手测` / `VERIFIED` / `FAILED`
 失败时统一抓：`adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
 
