@@ -3,17 +3,21 @@ package com.cuotiben.data.repository
 import com.cuotiben.data.dao.OcrJobDao
 import com.cuotiben.data.dao.QuestionDao
 import com.cuotiben.data.dao.SubjectDao
+import com.cuotiben.data.dao.TagDao
 import com.cuotiben.data.entity.OcrJobEntity
 import com.cuotiben.data.entity.SubjectEntity
+import com.cuotiben.data.entity.TagEntity
 import com.cuotiben.data.mapper.toDomain
 import com.cuotiben.data.mapper.toEntity
 import com.cuotiben.domain.model.OcrJob
 import com.cuotiben.domain.model.OcrJobStatuses
 import com.cuotiben.domain.model.Question
 import com.cuotiben.domain.model.Subject
+import com.cuotiben.domain.model.Tag
 import com.cuotiben.domain.repository.OcrJobRepository
 import com.cuotiben.domain.repository.QuestionRepository
 import com.cuotiben.domain.repository.SubjectRepository
+import com.cuotiben.domain.repository.TagRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -24,6 +28,13 @@ class QuestionRepositoryImpl(
 
     override fun pageFlow(limit: Int): Flow<List<Question>> =
         dao.pageFlow(limit = limit).map { list -> list.map { it.toDomain() } }
+
+    override fun filterFlow(keyword: String, subjectId: Long?, limit: Int): Flow<List<Question>> =
+        dao.filterFlow(keyword = keyword, subjectId = subjectId, limit = limit)
+            .map { list -> list.map { it.toDomain() } }
+
+    override fun trashFlow(): Flow<List<Question>> =
+        dao.trashFlow().map { list -> list.map { it.toDomain() } }
 
     override suspend fun page(limit: Int, offset: Int): List<Question> =
         dao.page(limit, offset).map { it.toDomain() }
@@ -49,6 +60,8 @@ class QuestionRepositoryImpl(
     override suspend fun purge(id: Long) = dao.purge(id)
 
     override suspend fun trash(): List<Question> = dao.trash().map { it.toDomain() }
+
+    override suspend fun purgeAllTrash() = dao.purgeAllTrash()
 }
 
 class SubjectRepositoryImpl(
@@ -64,6 +77,30 @@ class SubjectRepositoryImpl(
 
     override suspend fun insert(name: String, colorArgb: Int): Long =
         dao.insert(SubjectEntity(name = name, colorArgb = colorArgb, sortOrder = 0))
+
+    override suspend fun update(subject: Subject) {
+        dao.update(
+            SubjectEntity(
+                id = subject.id,
+                name = subject.name,
+                colorArgb = subject.colorArgb,
+                sortOrder = subject.sortOrder,
+                archived = subject.archived,
+            ),
+        )
+    }
+
+    override suspend fun delete(subject: Subject) {
+        dao.delete(
+            SubjectEntity(
+                id = subject.id,
+                name = subject.name,
+                colorArgb = subject.colorArgb,
+                sortOrder = subject.sortOrder,
+                archived = subject.archived,
+            ),
+        )
+    }
 
     override suspend fun ensureDefaults() {
         if (dao.count() > 0) return
@@ -116,4 +153,32 @@ class OcrJobRepositoryImpl(
 
     override suspend fun byStatus(status: String): List<OcrJob> =
         dao.byStatus(status).map { it.toDomain() }
+}
+
+class TagRepositoryImpl(private val dao: TagDao) : TagRepository {
+
+    override fun allFlow(): Flow<List<Tag>> =
+        dao.allFlow().map { list -> list.map { it.toDomain() } }
+
+    override suspend fun all(): List<Tag> = dao.all().map { it.toDomain() }
+
+    override suspend fun insert(name: String, colorArgb: Int): Long =
+        dao.insert(TagEntity(name = name, colorArgb = colorArgb))
+
+    override suspend fun update(tag: Tag) {
+        dao.update(TagEntity(id = tag.id, name = tag.name, colorArgb = tag.colorArgb))
+    }
+
+    override suspend fun delete(tag: Tag) {
+        dao.delete(TagEntity(id = tag.id, name = tag.name, colorArgb = tag.colorArgb))
+    }
+
+    override suspend fun link(questionId: Long, tagId: Long) =
+        dao.link(com.cuotiben.data.entity.QuestionTagCrossRef(questionId, tagId))
+
+    override suspend fun unlink(questionId: Long, tagId: Long) =
+        dao.unlink(com.cuotiben.data.entity.QuestionTagCrossRef(questionId, tagId))
+
+    override suspend fun tagsFor(questionId: Long): List<Tag> =
+        dao.tagsForQuestion(questionId).map { it.toDomain() }
 }

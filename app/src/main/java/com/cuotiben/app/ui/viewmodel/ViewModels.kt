@@ -19,7 +19,6 @@ import com.cuotiben.domain.model.OcrJob
 import com.cuotiben.domain.model.OcrJobStatuses
 import com.cuotiben.domain.model.Question
 import com.cuotiben.domain.model.Subject
-import com.cuotiben.domain.repository.QuestionRepository
 import com.cuotiben.image.PerspectiveWarper
 import com.cuotiben.image.Point
 import com.cuotiben.image.Quad
@@ -29,23 +28,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
-
-class QuestionsViewModel(questionRepository: QuestionRepository) : ViewModel() {
-
-    val questions: StateFlow<List<Question>> = questionRepository.pageFlow(limit = 50)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    companion object {
-        fun factory(container: AppContainer) = viewModelFactory {
-            initializer { QuestionsViewModel(container.questionRepository) }
-        }
-    }
-}
 
 sealed interface ScanUiState {
     data object Idle : ScanUiState

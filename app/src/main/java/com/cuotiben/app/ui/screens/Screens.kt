@@ -1,24 +1,22 @@
 package com.cuotiben.app.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,19 +27,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cuotiben.app.BuildConfig
 import com.cuotiben.app.R
+import com.cuotiben.app.draft.DraftSessionStore
 import com.cuotiben.app.ui.components.EmptyState
 import com.cuotiben.app.ui.components.ScreenContainer
-import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
 import com.cuotiben.app.ui.viewmodel.ScanUiState
 import com.cuotiben.app.ui.viewmodel.ScanViewModel
-import com.cuotiben.domain.model.Question
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import com.cuotiben.app.ui.viewmodel.SettingsViewModel
 
 @Composable
 fun ScanScreen(
@@ -54,7 +49,7 @@ fun ScanScreen(
     val resumable by viewModel.resumable.collectAsStateWithLifecycle()
     val resumeCount = remember(resumable) {
         resumable?.rawJson?.let {
-            runCatching { com.cuotiben.app.draft.DraftSessionStore.draftsFromJson(it).size }.getOrDefault(0)
+            runCatching { DraftSessionStore.draftsFromJson(it).size }.getOrDefault(0)
         } ?: 0
     }
 
@@ -78,7 +73,9 @@ fun ScanScreen(
 
     ScreenContainer(title = stringResource(R.string.tab_scan)) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(32.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -145,54 +142,6 @@ fun ScanScreen(
 }
 
 @Composable
-fun QuestionsScreen(viewModel: QuestionsViewModel) {
-    val questions by viewModel.questions.collectAsStateWithLifecycle()
-
-    ScreenContainer(title = stringResource(R.string.tab_questions)) {
-        if (questions.isEmpty()) {
-            EmptyState(
-                title = stringResource(R.string.questions_empty_title),
-                description = stringResource(R.string.questions_empty_desc),
-                icon = painterResource(R.drawable.ic_tab_questions),
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(questions, key = { it.id }) { question -> QuestionCard(question) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuestionCard(question: Question) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = question.stemText,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = formatTime(question.createdAt),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-private val timeFormatter: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
-
-private fun formatTime(epochMs: Long): String =
-    timeFormatter.format(Instant.ofEpochMilli(epochMs))
-
-@Composable
 fun ReviewScreen() {
     ScreenContainer(title = stringResource(R.string.tab_review)) {
         EmptyState(
@@ -204,7 +153,14 @@ fun ReviewScreen() {
 }
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onOpenSubjects: () -> Unit,
+    onOpenTags: () -> Unit,
+    onOpenTrash: () -> Unit,
+) {
+    val seeded by viewModel.seeded.collectAsStateWithLifecycle()
+
     ScreenContainer(title = stringResource(R.string.tab_settings)) {
         Column(
             modifier = Modifier
@@ -214,13 +170,34 @@ fun SettingsScreen() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SettingsGroup(title = stringResource(R.string.settings_group_data)) {
-                SettingsRow(stringResource(R.string.settings_subjects), stringResource(R.string.settings_subjects_desc))
-                SettingsRow(stringResource(R.string.settings_tags), stringResource(R.string.settings_tags_desc))
-                SettingsRow(stringResource(R.string.settings_backup), stringResource(R.string.settings_backup_desc))
+                SettingsRow(
+                    title = stringResource(R.string.settings_subjects),
+                    subtitle = stringResource(R.string.settings_subjects_desc),
+                    onClick = onOpenSubjects,
+                )
+                SettingsRow(
+                    title = stringResource(R.string.settings_tags),
+                    subtitle = stringResource(R.string.settings_tags_desc),
+                    onClick = onOpenTags,
+                )
+                SettingsRow(
+                    title = stringResource(R.string.trash_title),
+                    subtitle = stringResource(R.string.settings_backup_desc),
+                    onClick = onOpenTrash,
+                )
             }
             SettingsGroup(title = stringResource(R.string.settings_group_output)) {
                 SettingsRow(stringResource(R.string.settings_print), stringResource(R.string.settings_print_desc))
                 SettingsRow(stringResource(R.string.settings_ai), stringResource(R.string.settings_ai_desc))
+            }
+            if (BuildConfig.DEBUG) {
+                SettingsGroup(title = stringResource(R.string.settings_dev)) {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_seed),
+                        subtitle = if (seeded) stringResource(R.string.settings_seeded) else "",
+                        onClick = { viewModel.seedDebugData(1000) },
+                    )
+                }
             }
             Text(
                 text = stringResource(R.string.settings_version, "1.0"),
@@ -248,9 +225,14 @@ private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SettingsRow(title: String, subtitle: String) {
+private fun SettingsRow(title: String, subtitle: String, onClick: (() -> Unit)? = null) {
     ListItem(
         headlineContent = { Text(title) },
-        supportingContent = { Text(subtitle) },
+        supportingContent = if (subtitle.isNotBlank()) {
+            { Text(subtitle) }
+        } else {
+            null
+        },
+        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
     )
 }

@@ -10,5 +10,11 @@ object Routes {
     const val RESULT = "result"
     const val EDIT = "edit/{index}"
 
+    const val QUESTION_DETAIL = "question/{id}"
+    const val SUBJECTS = "manage/subjects"
+    const val TAGS = "manage/tags"
+    const val TRASH = "manage/trash"
+
     fun edit(index: Int): String = "edit/$index"
+    fun question(id: Long): String = "question/$id"
 }

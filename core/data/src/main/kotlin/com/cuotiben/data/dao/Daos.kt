@@ -91,6 +91,24 @@ interface QuestionDao {
     @Query("SELECT * FROM questions WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC")
     suspend fun trash(): List<QuestionEntity>
 
+    @Query("SELECT * FROM questions WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC")
+    fun trashFlow(): Flow<List<QuestionEntity>>
+
+    @Query(
+        "SELECT * FROM questions WHERE deletedAt IS NULL " +
+            "AND (:subjectId IS NULL OR subjectId = :subjectId) " +
+            "AND (:keyword = '' OR stemText LIKE '%' || :keyword || '%' " +
+            "OR answerText LIKE '%' || :keyword || '%' OR analysisText LIKE '%' || :keyword || '%') " +
+            "ORDER BY createdAt DESC, id DESC LIMIT :limit OFFSET :offset",
+    )
+    fun filterFlow(keyword: String, subjectId: Long?, limit: Int, offset: Int = 0): Flow<List<QuestionEntity>>
+
+    @Query("DELETE FROM questions WHERE deletedAt IS NOT NULL")
+    suspend fun purgeAllTrash()
+
+    @Query("SELECT COUNT(*) FROM questions WHERE deletedAt IS NULL AND dueAt <= :now")
+    suspend fun dueCount(now: Long): Int
+
     @Query("UPDATE questions SET starred = :starred, updatedAt = :at WHERE id = :id")
     suspend fun setStarred(id: Long, starred: Boolean, at: Long)
 
@@ -123,6 +141,9 @@ interface TagDao {
 
     @Query("SELECT * FROM tags ORDER BY name")
     suspend fun all(): List<TagEntity>
+
+    @Query("SELECT * FROM tags ORDER BY name")
+    fun allFlow(): Flow<List<TagEntity>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun link(ref: QuestionTagCrossRef)

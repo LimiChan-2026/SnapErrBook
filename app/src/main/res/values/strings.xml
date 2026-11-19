@@ -58,4 +58,27 @@
     <string name="edit_save">保存</string>
     <string name="edit_subject">科目</string>
     <string name="scan_resume">恢复未完成的录入（%1$d 题）</string>
+    <string name="questions_search_hint">搜索题干 / 答案 / 解析</string>
+    <string name="questions_all">全部</string>
+    <string name="detail_title">题目详情</string>
+    <string name="detail_star">收藏</string>
+    <string name="detail_unstar">取消收藏</string>
+    <string name="detail_save">保存</string>
+    <string name="detail_delete">移入回收站</string>
+    <string name="detail_tags">标签</string>
+    <string name="manage_subjects_title">科目管理</string>
+    <string name="manage_tags_title">标签管理</string>
+    <string name="trash_title">回收站</string>
+    <string name="manage_add">新增</string>
+    <string name="manage_delete">删除</string>
+    <string name="manage_name_hint">名称</string>
+    <string name="action_confirm">确定</string>
+    <string name="action_cancel">取消</string>
+    <string name="trash_restore">恢复</string>
+    <string name="trash_purge">彻底删除</string>
+    <string name="trash_purge_all">清空回收站</string>
+    <string name="trash_empty">回收站为空</string>
+    <string name="settings_dev">开发</string>
+    <string name="settings_seed">生成 1000 条测试数据</string>
+    <string name="settings_seeded">已生成</string>
 </resources>

@@ -16,11 +16,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.cuotiben.app.CuotiBenApplication
 import com.cuotiben.app.R
@@ -28,16 +28,25 @@ import com.cuotiben.app.navigation.Routes
 import com.cuotiben.app.ui.screens.CameraScreen
 import com.cuotiben.app.ui.screens.CropScreen
 import com.cuotiben.app.ui.screens.EditScreen
-import com.cuotiben.app.ui.screens.ResultScreen
+import com.cuotiben.app.ui.screens.QuestionDetailScreen
 import com.cuotiben.app.ui.screens.QuestionsScreen
+import com.cuotiben.app.ui.screens.ResultScreen
 import com.cuotiben.app.ui.screens.ReviewScreen
 import com.cuotiben.app.ui.screens.ScanScreen
 import com.cuotiben.app.ui.screens.SettingsScreen
+import com.cuotiben.app.ui.screens.SubjectsScreen
+import com.cuotiben.app.ui.screens.TagsScreen
+import com.cuotiben.app.ui.screens.TrashScreen
 import com.cuotiben.app.ui.viewmodel.CropViewModel
 import com.cuotiben.app.ui.viewmodel.EditViewModel
+import com.cuotiben.app.ui.viewmodel.QuestionDetailViewModel
 import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
 import com.cuotiben.app.ui.viewmodel.ResultViewModel
 import com.cuotiben.app.ui.viewmodel.ScanViewModel
+import com.cuotiben.app.ui.viewmodel.SettingsViewModel
+import com.cuotiben.app.ui.viewmodel.SubjectsViewModel
+import com.cuotiben.app.ui.viewmodel.TagsViewModel
+import com.cuotiben.app.ui.viewmodel.TrashViewModel
 
 private enum class Tab(
     val route: String,
@@ -102,7 +111,18 @@ fun CuotiBenApp() {
             }
             composable(Routes.QUESTIONS) {
                 val vm: QuestionsViewModel = viewModel(factory = QuestionsViewModel.factory(container))
-                QuestionsScreen(viewModel = vm)
+                QuestionsScreen(
+                    viewModel = vm,
+                    onOpenQuestion = { id -> navController.navigate(Routes.question(id)) },
+                )
+            }
+            composable(
+                route = Routes.QUESTION_DETAIL,
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) { entry ->
+                val id = entry.arguments?.getLong("id") ?: 0L
+                val vm: QuestionDetailViewModel = viewModel(factory = QuestionDetailViewModel.factory(container, id))
+                QuestionDetailScreen(viewModel = vm, onClosed = { navController.popBackStack() })
             }
             composable(Routes.CAMERA) {
                 CameraScreen(
@@ -117,7 +137,11 @@ fun CuotiBenApp() {
                 val vm: CropViewModel = viewModel(factory = CropViewModel.factory(container))
                 CropScreen(
                     viewModel = vm,
-                    onDone = { navController.navigate(Routes.RESULT) { popUpTo(Routes.CROP) { inclusive = true } } },
+                    onDone = {
+                        navController.navigate(Routes.RESULT) {
+                            popUpTo(Routes.CROP) { inclusive = true }
+                        }
+                    },
                     onCancel = { navController.popBackStack() },
                 )
             }
@@ -138,7 +162,27 @@ fun CuotiBenApp() {
                 EditScreen(viewModel = vm, onDone = { navController.popBackStack() })
             }
             composable(Routes.REVIEW) { ReviewScreen() }
-            composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.SETTINGS) {
+                val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(container))
+                SettingsScreen(
+                    viewModel = vm,
+                    onOpenSubjects = { navController.navigate(Routes.SUBJECTS) },
+                    onOpenTags = { navController.navigate(Routes.TAGS) },
+                    onOpenTrash = { navController.navigate(Routes.TRASH) },
+                )
+            }
+            composable(Routes.SUBJECTS) {
+                val vm: SubjectsViewModel = viewModel(factory = SubjectsViewModel.factory(container))
+                SubjectsScreen(viewModel = vm)
+            }
+            composable(Routes.TAGS) {
+                val vm: TagsViewModel = viewModel(factory = TagsViewModel.factory(container))
+                TagsScreen(viewModel = vm)
+            }
+            composable(Routes.TRASH) {
+                val vm: TrashViewModel = viewModel(factory = TrashViewModel.factory(container))
+                TrashScreen(viewModel = vm)
+            }
         }
     }
 }

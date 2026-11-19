@@ -142,5 +142,24 @@ updated: 2026-11-19 23:10
 - 页面图落盘 `files/drafts/<jobId>_page.jpg`；重启后拍照页出现「恢复未完成的录入（N 题）」。
 - 验证：`:app:assembleDebug` 绿；杀进程恢复 → **L4 待手测：M-09**。
 
+## T-50 列表 + 详情（DONE · L1）
+- 错题列表：搜索框 + 科目标签筛选 + 20 条/页增量加载（滚动到底自动 +20，上限 1000）。
+- 详情页：题目图片、题干/答案/解析可编辑、收藏、软删除、标签开关；保存写回 Room。
+- 设置页 debug 分区「生成 1000 条测试数据」（仅 BuildConfig.DEBUG）。
+- 验证：`:app:assembleDebug` 绿；1000 条滚动帧率 → **L4 待手测：M-10**。
+
+## T-51 搜索 + 筛选（DONE · L2/L1）
+- DAO `filterFlow(keyword, subjectId, limit)`：LIKE 命中题干/答案/解析 + 科目过滤；ViewModel 250ms 防抖 + `flatMapLatest`。
+- 验证：DAO 新增 2 个用例（关键词/科目/无结果、回收站流 + 清空）；`:core:data:testDebugUnitTest` → **12 passed**。
+
+## T-52 科目 / 标签管理（DONE · L1）
+- 科目：新增、重命名、删除（设置 → 科目管理）；标签：新增、删除、题目打标签。
+- 标签通过 `question_tags` 关联，详情页可开关。
+- 验证：`:app:assembleDebug` 绿；CRUD 交互 → **L4 待手测：M-11**。
+
+## T-53 回收站（DONE · L2/L1）
+- 软删除列表（trashFlow）、恢复、彻底删除、清空回收站；详情页「移入回收站」。
+- 验证：DAO 回收站用例通过；**L4 待手测：M-11**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。

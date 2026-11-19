@@ -8,6 +8,7 @@ import com.cuotiben.data.entity.ReviewLogEntity
 import com.cuotiben.data.entity.SubjectEntity
 import com.cuotiben.data.entity.TagEntity
 import com.cuotiben.domain.model.OcrJobStatuses
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -171,6 +172,31 @@ class DaoTest {
         assertEquals(OcrJobStatuses.DONE, db.ocrJobDao().byId(id)?.status)
         assertEquals(1, db.ocrJobDao().byStatus(OcrJobStatuses.DONE).size)
         assertEquals(id, db.ocrJobDao().latest()?.id)
+    }
+
+    @Test
+    fun filterByKeywordAndSubject() = runBlocking {
+        val math = db.subjectDao().insert(SubjectEntity(name = "数学", colorArgb = 1, sortOrder = 1))
+        val chinese = db.subjectDao().insert(SubjectEntity(name = "语文", colorArgb = 2, sortOrder = 2))
+        db.questionDao().insert(question(subjectId = math, stem = "已知函数 f(x)=x+1", createdAt = 1))
+        db.questionDao().insert(question(subjectId = chinese, stem = "阅读理解短文", createdAt = 2))
+
+        assertEquals(1, db.questionDao().filterFlow("函数", null, 10).first().size)
+        assertEquals(1, db.questionDao().filterFlow("", math, 10).first().size)
+        assertEquals(2, db.questionDao().filterFlow("", null, 10).first().size)
+        assertEquals(0, db.questionDao().filterFlow("不存在的词", null, 10).first().size)
+    }
+
+    @Test
+    fun trashFlowAndPurgeAll() = runBlocking {
+        val a = db.questionDao().insert(question(stem = "A"))
+        val b = db.questionDao().insert(question(stem = "B"))
+        db.questionDao().softDelete(a, 1)
+        db.questionDao().softDelete(b, 2)
+        assertEquals(2, db.questionDao().trashFlow().first().size)
+        assertEquals(0, db.questionDao().activeCount())
+        db.questionDao().purgeAllTrash()
+        assertEquals(0, db.questionDao().trashFlow().first().size)
     }
 
     @Test

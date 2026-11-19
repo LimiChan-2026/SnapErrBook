@@ -3,9 +3,11 @@ package com.cuotiben.data.mapper
 import com.cuotiben.data.entity.OcrJobEntity
 import com.cuotiben.data.entity.QuestionEntity
 import com.cuotiben.data.entity.SubjectEntity
+import com.cuotiben.data.entity.TagEntity
 import com.cuotiben.domain.model.OcrJob
 import com.cuotiben.domain.model.Question
 import com.cuotiben.domain.model.Subject
+import com.cuotiben.domain.model.Tag
 
 fun QuestionEntity.toDomain(): Question = Question(
     id = id,
@@ -73,3 +75,5 @@ fun OcrJobEntity.toDomain(): OcrJob = OcrJob(
     createdAt = createdAt,
     updatedAt = updatedAt,
 )
+
+fun TagEntity.toDomain(): Tag = Tag(id = id, name = name, colorArgb = colorArgb)

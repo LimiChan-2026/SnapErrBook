@@ -5,9 +5,11 @@ import com.cuotiben.data.CuotiBenDatabase
 import com.cuotiben.data.repository.OcrJobRepositoryImpl
 import com.cuotiben.data.repository.QuestionRepositoryImpl
 import com.cuotiben.data.repository.SubjectRepositoryImpl
+import com.cuotiben.data.repository.TagRepositoryImpl
 import com.cuotiben.domain.repository.OcrJobRepository
 import com.cuotiben.domain.repository.QuestionRepository
 import com.cuotiben.domain.repository.SubjectRepository
+import com.cuotiben.domain.repository.TagRepository
 import com.cuotiben.ocr.MlKitOcrEngine
 import com.cuotiben.ocr.OcrEngine
 import com.cuotiben.segmentation.QuestionSegmenter
@@ -28,6 +30,7 @@ class AppContainer(context: Context) {
     val questionRepository: QuestionRepository = QuestionRepositoryImpl(database.questionDao())
     val subjectRepository: SubjectRepository = SubjectRepositoryImpl(database.subjectDao())
     val ocrJobRepository: OcrJobRepository = OcrJobRepositoryImpl(database.ocrJobDao())
+    val tagRepository: TagRepository = TagRepositoryImpl(database.tagDao())
 
     val ocrEngine: OcrEngine = MlKitOcrEngine()
     val segmenter: QuestionSegmenter = QuestionSegmenter()

@@ -32,6 +32,12 @@ data class Question(
     val deletedAt: Long? = null,
 )
 
+data class Tag(
+    val id: Long = 0,
+    val name: String,
+    val colorArgb: Int,
+)
+
 data class OcrJob(
     val id: Long = 0,
     val imageUri: String,
