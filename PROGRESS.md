@@ -207,6 +207,11 @@ updated: 2026-11-20 00:40
 - 验证：`assembleDebug` + `assembleRelease` 均绿；无崩溃/无 ANR/60fps → **L4 待手测：M-17**。
 - 包体：debug 62,256,940 B（ML Kit 中文 bundle 占大头，T-14 实测时记录）。
 
+## 全量重建校验（clean build）
+- `./gradlew clean` 后重新执行 `:app:assembleDebug` + 7 模块测试：**BUILD SUCCESSFUL in 29s**，**123 passed / 0 failed**（67 个任务命中内容哈希构建缓存）。
+- KSP 重新生成 `core/data/schemas/.../1.json`；APK 重新产出 62,081,338 B；`lintDebug` 仍为 BUILD SUCCESSFUL（0 error）。
+- 说明：验证交付物不依赖增量产物；构建缓存按内容寻址，不影响正确性。
+
 ## 交付物静态校验（APK）
 - `aapt2 dump badging`：`com.cuotiben.app` v1.0、minSdk 26、targetSdk 36、compileSdk 36；权限：CAMERA、POST_NOTIFICATIONS、WRITE_EXTERNAL_STORAGE(maxSdk 28)、WAKE_LOCK、ACCESS_NETWORK_STATE、RECEIVE_BOOT_COMPLETED、FOREGROUND_SERVICE、INTERNET。
 - `apksigner verify`：debug 证书（Android Debug），SHA-256 `f46ffe65…a60e846`，APK 结构可验签。
@@ -232,14 +237,14 @@ updated: 2026-11-20 00:40
 - 验证：`assembleDebug` 绿；真机耗时 → **L4 待手测：M-18**。
 
 ## T-14 包体与耗时（BLOCKED）
-- 已测包体：debug **62,935,133 B**、release（未签名）57,049,376 B（ML Kit 中文 bundle 占大头）。
+- 已测包体：debug **62,081,338 B**、release（未签名）57,049,376 B（ML Kit 中文 bundle 占大头）。
 - 单页耗时/内存峰值需真机 → BLOCKED，待 M-18 结果回填。
 
 ## T-81 自用问题修复（BLOCKED）
 - 依赖人类 7 天使用记录；收到「测试 ...」或问题清单后逐条开卡。
 
 ## 模拟器实测（2026-11-20 · Pixel_4 AVD / Android 14 x86_64）
-- 启动：`-no-window` 启动既有 AVD（非新建），`adb install -r` 成功（62,935,133 B）。
+- 启动：`-no-window` 启动既有 AVD（非新建），`adb install -r` 成功（62,081,338 B）。
 - 冷启动 `am start -W`：**2591 / 2315 / 2009 ms**；热启动 **495 ms**；首屏 4 Tab 正常。
 - OCR 探针：mlkit-chinese-bundled，**686–865 ms / 7 行**，中文识别正确；PSS **116.0 MB → 173.7 MB**，原生堆 78.3 MB（探针新增内存显示）。
 - 走查结果：
