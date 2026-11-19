@@ -207,6 +207,11 @@ updated: 2026-11-20 00:40
 - 验证：`assembleDebug` + `assembleRelease` 均绿；无崩溃/无 ANR/60fps → **L4 待手测：M-17**。
 - 包体：debug 62,256,940 B（ML Kit 中文 bundle 占大头，T-14 实测时记录）。
 
+## 交付物静态校验（APK）
+- `aapt2 dump badging`：`com.cuotiben.app` v1.0、minSdk 26、targetSdk 36、compileSdk 36；权限：CAMERA、POST_NOTIFICATIONS、WRITE_EXTERNAL_STORAGE(maxSdk 28)、WAKE_LOCK、ACCESS_NETWORK_STATE、RECEIVE_BOOT_COMPLETED、FOREGROUND_SERVICE、INTERNET。
+- `apksigner verify`：debug 证书（Android Debug），SHA-256 `f46ffe65…a60e846`，APK 结构可验签。
+- 说明：静态可安装性通过；实际安装/运行仍需真机（L4）。
+
 ## L3 冒烟（AI 自证，不替代 L4）
 - `AppStartupTest`：真实 `CuotiBenApplication` + `MainActivity` 启动、首帧组合、content 有子 View —— **2 passed**。
 - `NavigationSmokeTest`（Compose + Robolectric）：默认「拍照」→ 错题（搜索框）→ 复习（空态）→ 设置（科目管理）→ 拍照 —— **1 passed**。
