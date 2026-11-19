@@ -8,9 +8,17 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.cuotiben.app.AppContainer
+import com.cuotiben.app.draft.DraftEditor
+import com.cuotiben.app.draft.DraftItem
+import com.cuotiben.app.draft.DraftSessionStore
+import com.cuotiben.app.image.cropTo
+import com.cuotiben.app.image.decodeOriented
 import com.cuotiben.app.image.scaledToMaxEdge
 import com.cuotiben.app.image.toGrayImage
+import com.cuotiben.domain.model.OcrJob
+import com.cuotiben.domain.model.OcrJobStatuses
 import com.cuotiben.domain.model.Question
+import com.cuotiben.domain.model.Subject
 import com.cuotiben.domain.repository.QuestionRepository
 import com.cuotiben.image.PerspectiveWarper
 import com.cuotiben.image.Point
@@ -22,6 +30,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.hypot
@@ -51,6 +60,17 @@ class ScanViewModel(private val container: AppContainer) : ViewModel() {
     private val _state = MutableStateFlow<ScanUiState>(ScanUiState.Idle)
     val state: StateFlow<ScanUiState> = _state
 
+    private val _resumable = MutableStateFlow<OcrJob?>(null)
+    val resumable: StateFlow<OcrJob?> = _resumable
+
+    init {
+        viewModelScope.launch {
+            _resumable.value = container.ocrJobRepository
+                .byStatus(OcrJobStatuses.DRAFT)
+                .lastOrNull()
+        }
+    }
+
     fun scanBuiltInSample() {
         if (_state.value == ScanUiState.Working) return
         viewModelScope.launch {
@@ -61,8 +81,16 @@ class ScanViewModel(private val container: AppContainer) : ViewModel() {
                         ?.let { downscaleIfNeeded(it, MAX_EDGE) }
                         ?: error("内置样题解码失败")
                 }
-                val count = container.scanPipeline.process(bitmap, "asset://$SAMPLE_ASSET")
-                _state.value = ScanUiState.Done(count)
+                val source = "asset://$SAMPLE_ASSET"
+                val output = container.scanPipeline.recognize(bitmap, source)
+                container.draftSession.start(
+                    jobId = output.jobId,
+                    source = source,
+                    bitmap = bitmap,
+                    page = output.page,
+                    drafts = output.drafts,
+                )
+                _state.value = ScanUiState.Done(output.drafts.size)
             } catch (t: Throwable) {
                 _state.value = ScanUiState.Failed(t.message ?: "识别失败")
             }
@@ -75,15 +103,35 @@ class ScanViewModel(private val container: AppContainer) : ViewModel() {
             _state.value = ScanUiState.Working
             try {
                 withContext(Dispatchers.IO) {
-                    val raw = container.contentResolver.openInputStream(uri)?.use {
-                        BitmapFactory.decodeStream(it)
-                    } ?: error("无法读取所选图片")
+                    val bytes = container.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: error("无法读取所选图片")
+                    val raw = decodeOriented(bytes) ?: error("图片解码失败")
                     val scaled = downscaleIfNeeded(raw, MAX_EDGE)
                     container.pendingImageStore.save(scaled)
                 }
                 _state.value = ScanUiState.NeedsCrop
             } catch (t: Throwable) {
                 _state.value = ScanUiState.Failed(t.message ?: "导入失败")
+            }
+        }
+    }
+
+    fun refreshResumable() {
+        viewModelScope.launch {
+            _resumable.value = container.ocrJobRepository
+                .byStatus(OcrJobStatuses.DRAFT)
+                .lastOrNull()
+        }
+    }
+
+    fun resumeDraft() {
+        val job = _resumable.value ?: return
+        viewModelScope.launch {
+            if (container.draftSession.restoreFromJob(job)) {
+                _resumable.value = null
+                _state.value = ScanUiState.Done(container.draftSession.drafts.size)
+            } else {
+                _state.value = ScanUiState.Failed("草稿已失效")
             }
         }
     }
@@ -180,9 +228,16 @@ class CropViewModel(private val container: AppContainer) : ViewModel() {
                     PerspectiveWarper.warpArgb(pixels, bitmap.width, bitmap.height, quad, outW, outH)
                 }
                 val warpedBitmap = Bitmap.createBitmap(warped, outW, outH, Bitmap.Config.ARGB_8888)
-                val count = container.scanPipeline.process(warpedBitmap, source = "crop")
+                val output = container.scanPipeline.recognize(warpedBitmap, source = "crop")
+                container.draftSession.start(
+                    jobId = output.jobId,
+                    source = "crop",
+                    bitmap = warpedBitmap,
+                    page = output.page,
+                    drafts = output.drafts,
+                )
                 container.pendingImageStore.clear()
-                _state.value = _state.value.copy(processing = false, doneCount = count)
+                _state.value = _state.value.copy(processing = false, doneCount = output.drafts.size)
             } catch (t: Throwable) {
                 _state.value = _state.value.copy(processing = false, error = t.message ?: "校正失败")
             }
@@ -213,6 +268,186 @@ class CropViewModel(private val container: AppContainer) : ViewModel() {
     companion object {
         fun factory(container: AppContainer) = viewModelFactory {
             initializer { CropViewModel(container) }
+        }
+    }
+}
+
+data class ResultUiState(
+    val loading: Boolean = true,
+    val pageBitmap: Bitmap? = null,
+    val drafts: List<DraftItem> = emptyList(),
+    val subjects: List<Subject> = emptyList(),
+    val selectedSubjectId: Long = 0L,
+    val saving: Boolean = false,
+    val saved: Boolean = false,
+    val error: String? = null,
+)
+
+class ResultViewModel(private val container: AppContainer) : ViewModel() {
+
+    private val session = container.draftSession
+    private val _state = MutableStateFlow(ResultUiState())
+    val state: StateFlow<ResultUiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            container.subjectRepository.ensureDefaults()
+            val subjects = container.subjectRepository.all()
+            _state.value = ResultUiState(
+                loading = false,
+                pageBitmap = session.pageBitmap,
+                drafts = session.drafts,
+                subjects = subjects,
+                selectedSubjectId = subjects.firstOrNull()?.id ?: 0L,
+            )
+        }
+    }
+
+    fun selectSubject(id: Long) {
+        _state.update { it.copy(selectedSubjectId = id) }
+    }
+
+    fun moveBoundary(index: Int, y: Float) {
+        commit(DraftEditor.moveBoundary(session.drafts, session.ocrPage, index, y))
+    }
+
+    fun mergeWithPrevious(index: Int) {
+        commit(DraftEditor.mergeWithPrevious(session.drafts, session.ocrPage, index))
+    }
+
+    fun split(index: Int) {
+        commit(DraftEditor.split(session.drafts, session.ocrPage, index))
+    }
+
+    fun delete(index: Int) {
+        commit(DraftEditor.delete(session.drafts, index))
+    }
+
+    fun updateDraftText(index: Int, stem: String, answer: String, analysis: String) {
+        val list = session.drafts.toMutableList()
+        val item = list.getOrNull(index) ?: return
+        list[index] = item.copy(stemText = stem, answerText = answer, analysisText = analysis)
+        commit(list)
+    }
+
+    private fun commit(newDrafts: List<DraftItem>) {
+        if (newDrafts === session.drafts) return
+        session.updateDrafts(newDrafts)
+        _state.update { it.copy(drafts = newDrafts) }
+        val jobId = session.jobId ?: return
+        viewModelScope.launch {
+            container.ocrJobRepository.updateStatus(
+                jobId,
+                OcrJobStatuses.DRAFT,
+                rawJson = DraftSessionStore.draftsToJson(newDrafts),
+            )
+        }
+    }
+
+    fun saveAll() {
+        val snapshot = _state.value
+        if (snapshot.saving || snapshot.drafts.isEmpty()) return
+        _state.update { it.copy(saving = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val page = session.pageBitmap
+                val now = System.currentTimeMillis()
+                snapshot.drafts.forEach { draft ->
+                    var imagePath: String? = null
+                    if (page != null) {
+                        val cropped = page.cropTo(draft.bbox)
+                        imagePath = container.imageStore.saveQuestionImage(cropped).mainRelativePath
+                        if (cropped !== page) cropped.recycle()
+                    }
+                    container.questionRepository.insert(
+                        Question(
+                            subjectId = snapshot.selectedSubjectId,
+                            stemText = draft.stemText,
+                            answerText = draft.answerText.ifBlank { null },
+                            analysisText = draft.analysisText.ifBlank { null },
+                            imagePath = imagePath,
+                            createdAt = now,
+                            updatedAt = now,
+                            dueAt = now,
+                        ),
+                    )
+                }
+                session.jobId?.let { jobId ->
+                    container.ocrJobRepository.updateStatus(jobId, OcrJobStatuses.DONE)
+                    session.deletePersisted(jobId)
+                }
+                session.clear()
+                _state.update { it.copy(saving = false, saved = true) }
+            } catch (t: Throwable) {
+                _state.update { it.copy(saving = false, error = t.message ?: "保存失败") }
+            }
+        }
+    }
+
+    fun discard() {
+        session.jobId?.let { session.deletePersisted(it) }
+        session.clear()
+    }
+
+    companion object {
+        fun factory(container: AppContainer) = viewModelFactory {
+            initializer { ResultViewModel(container) }
+        }
+    }
+}
+
+data class EditUiState(
+    val loaded: Boolean = false,
+    val index: Int = 0,
+    val stem: String = "",
+    val answer: String = "",
+    val analysis: String = "",
+)
+
+class EditViewModel(
+    private val container: AppContainer,
+    private val index: Int,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(EditUiState(index = index))
+    val state: StateFlow<EditUiState> = _state.asStateFlow()
+
+    init {
+        val draft = container.draftSession.drafts.getOrNull(index)
+        if (draft != null) {
+            _state.value = EditUiState(
+                loaded = true,
+                index = index,
+                stem = draft.stemText,
+                answer = draft.answerText,
+                analysis = draft.analysisText,
+            )
+        }
+    }
+
+    fun onStemChange(value: String) = _state.update { it.copy(stem = value) }
+    fun onAnswerChange(value: String) = _state.update { it.copy(answer = value) }
+    fun onAnalysisChange(value: String) = _state.update { it.copy(analysis = value) }
+
+    fun save() {
+        val s = _state.value
+        val drafts = container.draftSession.drafts.toMutableList()
+        val item = drafts.getOrNull(index) ?: return
+        drafts[index] = item.copy(stemText = s.stem, answerText = s.answer, analysisText = s.analysis)
+        container.draftSession.updateDrafts(drafts)
+        val jobId = container.draftSession.jobId ?: return
+        viewModelScope.launch {
+            container.ocrJobRepository.updateStatus(
+                jobId,
+                OcrJobStatuses.DRAFT,
+                rawJson = DraftSessionStore.draftsToJson(drafts),
+            )
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer, index: Int) = viewModelFactory {
+            initializer { EditViewModel(container, index) }
         }
     }
 }

@@ -42,4 +42,20 @@
     <string name="camera_grant">允许使用相机</string>
     <string name="camera_shutter">拍摄</string>
     <string name="camera_error">相机不可用：%1$s</string>
+    <string name="result_title">切题结果</string>
+    <string name="result_save">保存</string>
+    <string name="result_edit">编辑</string>
+    <string name="result_merge">合并到上一题</string>
+    <string name="result_split">拆分</string>
+    <string name="result_delete">删除</string>
+    <string name="result_subject">科目</string>
+    <string name="result_empty">没有切出题目</string>
+    <string name="result_boundary_hint">拖动分割线可调整题目范围</string>
+    <string name="edit_title">编辑题目</string>
+    <string name="edit_stem">题干</string>
+    <string name="edit_answer">答案（可空）</string>
+    <string name="edit_analysis">解析（可空）</string>
+    <string name="edit_save">保存</string>
+    <string name="edit_subject">科目</string>
+    <string name="scan_resume">恢复未完成的录入（%1$d 题）</string>
 </resources>

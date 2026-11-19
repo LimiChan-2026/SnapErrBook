@@ -34,6 +34,7 @@ class AppContainer(context: Context) {
 
     val pendingImageStore = com.cuotiben.app.image.PendingImageStore(appContext)
     val imageStore = com.cuotiben.app.image.ImageStore(appContext)
+    val draftSession = com.cuotiben.app.draft.DraftSessionStore(appContext)
     val scanPipeline by lazy { com.cuotiben.app.scan.ScanPipeline(this) }
 
     val assets get() = appContext.assets

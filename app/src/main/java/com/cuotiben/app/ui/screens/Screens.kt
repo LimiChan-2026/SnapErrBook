@@ -24,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -50,6 +51,16 @@ fun ScanScreen(
     onOpenCamera: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val resumable by viewModel.resumable.collectAsStateWithLifecycle()
+    val resumeCount = remember(resumable) {
+        resumable?.rawJson?.let {
+            runCatching { com.cuotiben.app.draft.DraftSessionStore.draftsFromJson(it).size }.getOrDefault(0)
+        } ?: 0
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshResumable()
+    }
 
     LaunchedEffect(state) {
         when (state) {
@@ -103,6 +114,11 @@ fun ScanScreen(
                             enabled = state !is ScanUiState.Working,
                         ) {
                             Text(stringResource(R.string.scan_sample_button))
+                        }
+                        if (resumable != null) {
+                            TextButton(onClick = viewModel::resumeDraft) {
+                                Text(stringResource(R.string.scan_resume, resumeCount))
+                            }
                         }
                     }
                 },

@@ -20,17 +20,23 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.cuotiben.app.CuotiBenApplication
 import com.cuotiben.app.R
 import com.cuotiben.app.navigation.Routes
 import com.cuotiben.app.ui.screens.CameraScreen
 import com.cuotiben.app.ui.screens.CropScreen
+import com.cuotiben.app.ui.screens.EditScreen
+import com.cuotiben.app.ui.screens.ResultScreen
 import com.cuotiben.app.ui.screens.QuestionsScreen
 import com.cuotiben.app.ui.screens.ReviewScreen
 import com.cuotiben.app.ui.screens.ScanScreen
 import com.cuotiben.app.ui.screens.SettingsScreen
 import com.cuotiben.app.ui.viewmodel.CropViewModel
+import com.cuotiben.app.ui.viewmodel.EditViewModel
 import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
+import com.cuotiben.app.ui.viewmodel.ResultViewModel
 import com.cuotiben.app.ui.viewmodel.ScanViewModel
 
 private enum class Tab(
@@ -89,7 +95,7 @@ fun CuotiBenApp() {
                 val vm: ScanViewModel = viewModel(factory = ScanViewModel.factory(container))
                 ScanScreen(
                     viewModel = vm,
-                    onSaved = { switchTab(Routes.QUESTIONS) },
+                    onSaved = { navController.navigate(Routes.RESULT) },
                     onNeedsCrop = { navController.navigate(Routes.CROP) },
                     onOpenCamera = { navController.navigate(Routes.CAMERA) },
                 )
@@ -111,9 +117,25 @@ fun CuotiBenApp() {
                 val vm: CropViewModel = viewModel(factory = CropViewModel.factory(container))
                 CropScreen(
                     viewModel = vm,
-                    onDone = { switchTab(Routes.QUESTIONS) },
+                    onDone = { navController.navigate(Routes.RESULT) { popUpTo(Routes.CROP) { inclusive = true } } },
                     onCancel = { navController.popBackStack() },
                 )
+            }
+            composable(Routes.RESULT) {
+                val vm: ResultViewModel = viewModel(factory = ResultViewModel.factory(container))
+                ResultScreen(
+                    viewModel = vm,
+                    onSaved = { switchTab(Routes.QUESTIONS) },
+                    onEdit = { index -> navController.navigate(Routes.edit(index)) },
+                )
+            }
+            composable(
+                route = Routes.EDIT,
+                arguments = listOf(navArgument("index") { type = NavType.IntType }),
+            ) { entry ->
+                val index = entry.arguments?.getInt("index") ?: 0
+                val vm: EditViewModel = viewModel(factory = EditViewModel.factory(container, index))
+                EditScreen(viewModel = vm, onDone = { navController.popBackStack() })
             }
             composable(Routes.REVIEW) { ReviewScreen() }
             composable(Routes.SETTINGS) { SettingsScreen() }

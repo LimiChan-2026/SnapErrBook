@@ -118,5 +118,29 @@ updated: 2026-11-19 23:10
 - 拍照页：权限未授予时显示说明与「允许使用相机」，授予后 PreviewView 预览；快门用 `takePicture(OnImageCapturedCallback)` 取 ImageProxy→Bitmap→按 rotationDegrees 旋正→缩到 1600→进入校正页。
 - 验证：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL in 1m 18s`；预览/拍照/拒绝权限 → **L4 待手测：M-06**。
 
+## T-40 OcrEngine 抽象 + ML Kit（DONE · L1）
+- `:core:ocr`：`OcrEngine` 接口（recognize/isAvailable，输入 Bitmap、输出纯 Kotlin `OcrPage`）+ `MlKitOcrEngine`（中文 bundle，Text→OcrLine 映射，按 y/x 排序）。
+- 接口 contract 测试 2 个通过；真机识别由 M-03/M-04 验证。
+
+## T-41 EXIF 旋正 + 缩放（DONE · L2）
+- `JpegExifOrientation`（纯 Kotlin 解析 APP1/TIFF，支持大小端、7 个用例）；导入路径 `decodeOriented` 按 orientation 旋转后再缩到 1600。
+- 验证：`:core:image:test` → **27 tests / 0 failed**。
+
+## T-42 切题结果页（DONE · L1）
+- OCR 与入库拆开：`ScanPipeline.recognize()` 产出 `RecognitionOutput` 并落 `ocr_jobs.rawJson`（DRAFT）。
+- 结果页：页面预览（草稿框 + 可拖分割线）、草稿卡片（裁剪缩略图 + 文本 + 原题号）、科目 chips、保存全部。
+- 边界拖动按行中心重新分配 lineIndices 并重算 bbox/文本（`DraftEditor.moveBoundary`）。
+- 验证：`:app:assembleDebug` 绿；分割线手感 → **L4 待手测：M-07**。
+
+## T-43 合并 / 拆分 / 删除（DONE · L2 + L1）
+- `DraftEditor.mergeWithPrevious` / `split`（最大行间距处切）/ `delete`；卡片内按钮。
+- `DraftEditorTest` 7 个用例（边界重分配、空侧拒绝、合并、拆分、删除、可拖边界判定、JSON 往返）。
+- 验证：`:app:testDebugUnitTest` → **14 passed / 0 failed**；真机 → **M-08**。
+
+## T-44 编辑页 + 入库 + 草稿恢复（DONE · L1）
+- 编辑页（题干/答案/解析）→ 写回会话并持久化 rawJson；保存全部时按 bbox 裁剪图片入库并置 OcrJob DONE。
+- 页面图落盘 `files/drafts/<jobId>_page.jpg`；重启后拍照页出现「恢复未完成的录入（N 题）」。
+- 验证：`:app:assembleDebug` 绿；杀进程恢复 → **L4 待手测：M-09**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。

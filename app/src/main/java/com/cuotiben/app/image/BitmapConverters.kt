@@ -1,8 +1,13 @@
 package com.cuotiben.app.image
 
+import android.graphics.BitmapFactory
+
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import com.cuotiben.image.GrayImage
 import com.cuotiben.image.ImageEnhancer
+import com.cuotiben.image.JpegExifOrientation
+import com.cuotiben.segmentation.Box
 
 fun Bitmap.toGrayImage(): GrayImage {
     val w = width
@@ -46,4 +51,36 @@ fun Bitmap.enhancedForOcr(): Bitmap {
         out[i] = (255 shl 24) or (v shl 16) or (v shl 8) or v
     }
     return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
+}
+
+/** 解码 JPEG 并按 EXIF Orientation 旋正（PNG/其他无 EXIF 时保持原样）。 */
+fun decodeOriented(bytes: ByteArray): Bitmap? {
+    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+    return bitmap.applyOrientation(JpegExifOrientation.read(bytes))
+}
+
+fun Bitmap.applyOrientation(orientation: Int): Bitmap {
+    val matrix = Matrix()
+    when (orientation) {
+        2 -> matrix.setScale(-1f, 1f)
+        3 -> matrix.setRotate(180f)
+        4 -> matrix.setScale(1f, -1f)
+        5 -> { matrix.setRotate(90f); matrix.postScale(-1f, 1f) }
+        6 -> matrix.setRotate(90f)
+        7 -> { matrix.setRotate(-90f); matrix.postScale(-1f, 1f) }
+        8 -> matrix.setRotate(-90f)
+        else -> return this
+    }
+    val rotated = Bitmap.createBitmap(this, 0, 0, width, height, matrix, true)
+    if (rotated !== this) recycle()
+    return rotated
+}
+
+/** 按页面坐标裁剪（已夹取到图像范围内）。 */
+fun Bitmap.cropTo(box: Box): Bitmap {
+    val left = box.left.toInt().coerceIn(0, width - 1)
+    val top = box.top.toInt().coerceIn(0, height - 1)
+    val right = box.right.toInt().coerceIn(left + 1, width)
+    val bottom = box.bottom.toInt().coerceIn(top + 1, height)
+    return Bitmap.createBitmap(this, left, top, right - left, bottom - top)
 }

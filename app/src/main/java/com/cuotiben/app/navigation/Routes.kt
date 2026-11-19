@@ -7,4 +7,8 @@ object Routes {
     const val SETTINGS = "settings"
     const val CROP = "crop"
     const val CAMERA = "camera"
+    const val RESULT = "result"
+    const val EDIT = "edit/{index}"
+
+    fun edit(index: Int): String = "edit/$index"
 }
