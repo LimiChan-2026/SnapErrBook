@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "CuotiBen"
 include(":app")
 include(":core:segmentation")
+include(":core:data")

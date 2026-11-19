@@ -22,3 +22,7 @@
 ## D-005 Tab 图标使用本地 vector drawable
 - 背景：`material-icons-core` 未列入依赖白名单。
 - 决策：4 个 Tab 图标放 `res/drawable/ic_tab_*.xml`，零新增依赖。
+
+## D-006 AGP 9 内置 Kotlin 下启用 KSP
+- 背景：KSP 通过 `kotlin.sourceSets` 注入生成目录，AGP 9 内置 Kotlin 默认禁止。
+- 决策：在项目 `gradle.properties` 设 `android.disallowKotlinSourceSets=false`（AGP 错误信息给出的官方开关），KSP 2.2.10-2.0.2 正常工作。

@@ -64,5 +64,11 @@ updated: 2026-11-19 23:10
 - 新增 `QuestionSegmenterTest` 11 个用例：10 个 fixture 全部题数符合期望（含双栏阅读顺序、跨栏行不增题、公式行不切题、页眉页脚剔除、空页、单行）。
 - 验证：`:core:segmentation:test` → **26 tests / 0 failed**（5 + 11 + 10）。
 
+## T-20 Room v1（DONE · L2/Robolectric）
+- 新模块 `:core:data`（Android library）：6 Entity（subjects/questions/review_logs/tags/question_tags/ocr_jobs）严格按 §9.2，索引齐全；5 个 DAO；`CuotiBenDatabase` version=1、`exportSchema=true`、无 destructive migration。
+- 队列 SQL：`deletedAt IS NULL AND dueAt <= :now ORDER BY dueAt, id LIMIT 30`。
+- KSP：`2.2.10-2.0.2`；AGP 9 内置 Kotlin 需 `android.disallowKotlinSourceSets=false`（AGP 官方开关，见 D-006）。
+- 验证：`:core:data:testDebugUnitTest` → `BUILD SUCCESSFUL in 15m 35s`，**10 tests / 0 failed**（Robolectric 内存库：CRUD、今日队列过滤/上限、软删除恢复彻底删除、中文搜索、复习日志、标签关联、OCR 任务状态机、分页）；`core/data/schemas/.../1.json` 已生成。
+
 ## 决策记录
-见 `DECISIONS.md` D-001 ~ D-005。
+见 `DECISIONS.md` D-001 ~ D-006。
