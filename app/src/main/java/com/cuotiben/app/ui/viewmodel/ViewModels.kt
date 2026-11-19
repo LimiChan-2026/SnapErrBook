@@ -290,6 +290,12 @@ class ResultViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun refresh() {
+        _state.update {
+            it.copy(pageBitmap = session.pageBitmap, drafts = session.drafts)
+        }
+    }
+
     fun selectSubject(id: Long) {
         _state.update { it.copy(selectedSubjectId = id) }
     }

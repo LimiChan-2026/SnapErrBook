@@ -1,11 +1,11 @@
 <!-- RUN_STATE
 phase: D0
-next_task: T-10
+next_task: T-81
 blocked: []
-pending_tests: [M-01]
-last_green: 18612da
-last_verify: 2026-11-19 ./scripts/verify.sh -> BUILD SUCCESSFUL (2s, test NO-SOURCE)
-updated: 2026-11-19 23:10
+pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
+last_green: 8f4f3a4
+last_verify: 2026-11-20 ./gradlew (7 模块 test) -> 108 passed / 0 failed；assembleDebug+Release 绿
+updated: 2026-11-20 00:40
 -->
 
 # 进度
@@ -198,6 +198,17 @@ updated: 2026-11-19 23:10
 - `AiSettings`：开关/Base URL/Model + API Key Keystore AES-GCM 加密；设置页独立 AI 配置与测试连接。
 - 编辑页「AI 生成解析」：先弹确认（显示 host 与发送内容），结果必须点「采纳」才写入解析/答案；未配置时按钮不显示，全流程不受影响。
 - 验证：`:app:assembleDebug` 绿；真机（人类自备 key）→ **L4 待手测：M-16**。
+
+## T-80 空态 / 错误态 / 深色 / 性能（DONE · L1）
+- 空态：错题/复习/结果/回收站/标签均有空态；错误态：拍照、校正、保存、导出、备份、AI 均有错误提示。
+- 深色：全部页面使用 M3 colorScheme；校正/结果页覆盖层用主题色 + 白色描边。
+- 性能：列表 20 条增量加载、结果页缩略图限 256px、PDF 图片按目标宽采样、重活均在 Dispatchers.IO/Default。
+- 跨页状态：编辑返回结果页会 `refresh()`；复习页空/完成后重新加载。
+- 验证：`assembleDebug` + `assembleRelease` 均绿；无崩溃/无 ANR/60fps → **L4 待手测：M-17**。
+- 包体：debug 62,256,940 B（ML Kit 中文 bundle 占大头，T-14 实测时记录）。
+
+## T-81 自用问题修复（BLOCKED）
+- 依赖人类 7 天使用记录；收到「测试 ...」或问题清单后逐条开卡。
 
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。

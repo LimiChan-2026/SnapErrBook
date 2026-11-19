@@ -45,7 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuotiben.app.R
 import com.cuotiben.app.draft.DraftEditor
 import com.cuotiben.app.draft.DraftItem
-import com.cuotiben.app.image.cropTo
+import com.cuotiben.app.image.cropToThumb
 import com.cuotiben.app.ui.components.EmptyState
 import com.cuotiben.app.ui.components.ScreenContainer
 import com.cuotiben.app.ui.viewmodel.ResultViewModel
@@ -59,6 +59,10 @@ fun ResultScreen(
     onEdit: (Int) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.refresh()
+    }
 
     LaunchedEffect(state.saved) {
         if (state.saved) onSaved()
@@ -262,7 +266,7 @@ private fun DraftCard(
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (pageBitmap != null) {
-                    val crop = remember(pageBitmap, draft.bbox) { runCatching { pageBitmap.cropTo(draft.bbox) }.getOrNull() }
+                    val crop = remember(pageBitmap, draft.bbox) { runCatching { pageBitmap.cropToThumb(draft.bbox) }.getOrNull() }
                     if (crop != null) {
                         Box(
                             modifier = Modifier

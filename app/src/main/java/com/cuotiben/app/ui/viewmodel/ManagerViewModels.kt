@@ -326,6 +326,11 @@ class ReviewViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    fun refreshIfIdle() {
+        val s = _state.value
+        if (s.finished || s.queue.isEmpty()) load()
+    }
+
     fun reveal() {
         _state.update { it.copy(revealed = true) }
     }

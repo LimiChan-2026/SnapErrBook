@@ -84,3 +84,11 @@ fun Bitmap.cropTo(box: Box): Bitmap {
     val bottom = box.bottom.toInt().coerceIn(top + 1, height)
     return Bitmap.createBitmap(this, left, top, right - left, bottom - top)
 }
+
+/** 裁剪并限制长边，用于列表/结果页缩略预览（避免持有大图）。 */
+fun Bitmap.cropToThumb(box: Box, maxEdge: Int = 256): Bitmap {
+    val crop = cropTo(box)
+    val scaled = crop.scaledToMaxEdge(maxEdge)
+    if (scaled !== crop) crop.recycle()
+    return scaled
+}
