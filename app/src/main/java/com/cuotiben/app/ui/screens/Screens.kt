@@ -154,6 +154,7 @@ fun SettingsScreen(
     onOpenExport: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenAi: () -> Unit,
+    onOpenProbe: () -> Unit = {},
 ) {
     val seeded by viewModel.seeded.collectAsStateWithLifecycle()
     val reminderEnabled by viewModel.reminderEnabled.collectAsStateWithLifecycle()
@@ -246,6 +247,11 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_seed),
                         subtitle = if (seeded) stringResource(R.string.settings_seeded) else "",
                         onClick = { viewModel.seedDebugData(1000) },
+                    )
+                    SettingsRow(
+                        title = stringResource(R.string.probe_title),
+                        subtitle = "",
+                        onClick = onOpenProbe,
                     )
                 }
             }

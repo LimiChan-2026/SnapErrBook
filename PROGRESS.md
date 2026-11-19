@@ -207,6 +207,14 @@ updated: 2026-11-20 00:40
 - 验证：`assembleDebug` + `assembleRelease` 均绿；无崩溃/无 ANR/60fps → **L4 待手测：M-17**。
 - 包体：debug 62,256,940 B（ML Kit 中文 bundle 占大头，T-14 实测时记录）。
 
+## T-13 OCR 探针页（DONE · L1）
+- 设置 → 开发 → 「OCR 探针（debug）」：内置样题 → 显示引擎 id、耗时 ms、识别行文本。
+- 验证：`assembleDebug` 绿；真机耗时 → **L4 待手测：M-18**。
+
+## T-14 包体与耗时（BLOCKED）
+- 已测包体：debug **62,256,940 B**、release（未签名）**57,049,376 B**（ML Kit 中文 bundle 占大头）。
+- 单页耗时/内存峰值需真机 → BLOCKED，待 M-18 结果回填。
+
 ## T-81 自用问题修复（BLOCKED）
 - 依赖人类 7 天使用记录；收到「测试 ...」或问题清单后逐条开卡。
 

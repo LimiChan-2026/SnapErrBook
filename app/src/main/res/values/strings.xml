@@ -126,4 +126,7 @@
     <string name="ai_result_title">AI 结果</string>
     <string name="ai_adopt">采纳</string>
     <string name="ai_confirm">发送</string>
+    <string name="probe_title">OCR 探针（debug）</string>
+    <string name="probe_run">用内置样题识别</string>
+    <string name="probe_result">引擎 %1$s · 耗时 %2$d ms · %3$d 行</string>
 </resources>

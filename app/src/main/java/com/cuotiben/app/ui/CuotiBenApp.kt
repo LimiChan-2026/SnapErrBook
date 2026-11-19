@@ -30,6 +30,7 @@ import com.cuotiben.app.ui.screens.BackupScreen
 import com.cuotiben.app.ui.screens.CameraScreen
 import com.cuotiben.app.ui.screens.CropScreen
 import com.cuotiben.app.ui.screens.EditScreen
+import com.cuotiben.app.ui.screens.ProbeScreen
 import com.cuotiben.app.ui.screens.ExportScreen
 import com.cuotiben.app.ui.screens.QuestionDetailScreen
 import com.cuotiben.app.ui.screens.QuestionsScreen
@@ -44,6 +45,7 @@ import com.cuotiben.app.ui.viewmodel.AiSettingsViewModel
 import com.cuotiben.app.ui.viewmodel.BackupViewModel
 import com.cuotiben.app.ui.viewmodel.CropViewModel
 import com.cuotiben.app.ui.viewmodel.EditViewModel
+import com.cuotiben.app.ui.viewmodel.ProbeViewModel
 import com.cuotiben.app.ui.viewmodel.ExportViewModel
 import com.cuotiben.app.ui.viewmodel.QuestionDetailViewModel
 import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
@@ -182,6 +184,7 @@ fun CuotiBenApp() {
                     onOpenExport = { navController.navigate(Routes.EXPORT) },
                     onOpenBackup = { navController.navigate(Routes.BACKUP) },
                     onOpenAi = { navController.navigate(Routes.AI_SETTINGS) },
+                    onOpenProbe = { navController.navigate(Routes.PROBE) },
                 )
             }
             composable(Routes.SUBJECTS) {
@@ -191,6 +194,10 @@ fun CuotiBenApp() {
             composable(Routes.TAGS) {
                 val vm: TagsViewModel = viewModel(factory = TagsViewModel.factory(container))
                 TagsScreen(viewModel = vm)
+            }
+            composable(Routes.PROBE) {
+                val vm: ProbeViewModel = viewModel(factory = ProbeViewModel.factory(container))
+                ProbeScreen(viewModel = vm)
             }
             composable(Routes.AI_SETTINGS) {
                 val vm: AiSettingsViewModel = viewModel(factory = AiSettingsViewModel.factory(container))

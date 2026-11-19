@@ -17,6 +17,7 @@ object Routes {
     const val EXPORT = "export"
     const val BACKUP = "backup"
     const val AI_SETTINGS = "ai-settings"
+    const val PROBE = "debug-ocr-probe"
 
     fun edit(index: Int): String = "edit/$index"
     fun question(id: Long): String = "question/$id"

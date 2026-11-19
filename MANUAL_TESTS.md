@@ -195,3 +195,14 @@
 失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
 
 状态：待手测
+
+## M-18 OCR 探针与耗时（T-13/T-14）
+准备：debug APK
+1. 设置 → 开发 → 「OCR 探针（debug）」
+2. 点「用内置样题识别」
+3. 记录：引擎 id、耗时 ms、识别行数
+4. 打开 Android Studio Profiler 或 `adb shell dumpsys meminfo com.cuotiben.app` 记录峰值内存
+预期：能返回中文文本；首次识别 < 3s，热启动 < 1.5s
+失败时给我：探针页截图 + meminfo 数字
+
+状态：待手测
