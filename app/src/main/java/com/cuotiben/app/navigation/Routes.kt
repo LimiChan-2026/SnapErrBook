@@ -14,6 +14,9 @@ object Routes {
     const val SUBJECTS = "manage/subjects"
     const val TAGS = "manage/tags"
     const val TRASH = "manage/trash"
+    const val EXPORT = "export"
+    const val BACKUP = "backup"
+    const val AI_SETTINGS = "ai-settings"
 
     fun edit(index: Int): String = "edit/$index"
     fun question(id: Long): String = "question/$id"

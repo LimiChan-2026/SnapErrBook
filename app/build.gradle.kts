@@ -49,6 +49,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:ocr"))
     implementation(project(":core:image"))
+    implementation(project(":core:export"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
@@ -62,6 +63,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.okhttp)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)

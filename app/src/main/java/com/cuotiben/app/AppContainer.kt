@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
  */
 class AppContainer(context: Context) {
 
-    private val appContext = context.applicationContext
+    val appContext = context.applicationContext
 
     private val database = CuotiBenDatabase.build(appContext)
 
@@ -42,6 +42,9 @@ class AppContainer(context: Context) {
     val imageStore = com.cuotiben.app.image.ImageStore(appContext)
     val draftSession = com.cuotiben.app.draft.DraftSessionStore(appContext)
     val reminderSettings = com.cuotiben.app.reminder.ReminderSettings(appContext)
+    val backupManager = com.cuotiben.data.backup.BackupManager(database)
+    val aiSettings = com.cuotiben.app.ai.AiSettings(appContext)
+    val backupService by lazy { com.cuotiben.app.backup.BackupService(appContext, this) }
     val scanPipeline by lazy { com.cuotiben.app.scan.ScanPipeline(this) }
 
     val assets get() = appContext.assets
@@ -52,6 +55,17 @@ class AppContainer(context: Context) {
     init {
         applicationScope.launch { subjectRepository.ensureDefaults() }
     }
+
+    fun aiAnalyzer(): com.cuotiben.domain.ai.AiAnalyzer =
+        if (aiSettings.isConfigured) {
+            com.cuotiben.app.ai.OpenAiCompatibleAnalyzer(
+                baseUrl = aiSettings.baseUrl,
+                model = aiSettings.model,
+                apiKey = aiSettings.apiKey,
+            )
+        } else {
+            com.cuotiben.domain.ai.NoopAiAnalyzer()
+        }
 
     fun scheduleReminder() = com.cuotiben.app.reminder.ReminderScheduler.schedule(appContext)
 

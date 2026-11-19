@@ -1,6 +1,7 @@
 package com.cuotiben.app.ui.viewmodel
 
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -398,6 +399,108 @@ class ReviewViewModel(private val container: AppContainer) : ViewModel() {
     companion object {
         fun factory(container: AppContainer) = viewModelFactory {
             initializer { ReviewViewModel(container) }
+        }
+    }
+}
+
+data class ExportUiState(
+    val count: Int = 0,
+    val columns: Int = 1,
+    val working: Boolean = false,
+    val file: java.io.File? = null,
+    val error: String? = null,
+)
+
+class ExportViewModel(private val container: AppContainer) : ViewModel() {
+
+    private val _state = MutableStateFlow(ExportUiState())
+    val state: StateFlow<ExportUiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val count = container.questionRepository.activeCount()
+            _state.update { it.copy(count = count) }
+        }
+    }
+
+    fun setColumns(columns: Int) {
+        _state.update { it.copy(columns = columns.coerceIn(1, 2)) }
+    }
+
+    fun exportPdf(onReady: (java.io.File) -> Unit) {
+        val snapshot = _state.value
+        if (snapshot.working) return
+        _state.update { it.copy(working = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val questions = container.questionRepository.page(limit = 1000, offset = 0)
+                val exporter = com.cuotiben.app.export.PdfExporter(container.appContext, container.imageStore)
+                val file = withContext(Dispatchers.IO) {
+                    exporter.export(questions, columns = snapshot.columns, title = "错题本")
+                }
+                _state.update { it.copy(working = false, file = file) }
+                onReady(file)
+            } catch (t: Throwable) {
+                _state.update { it.copy(working = false, error = t.message ?: "导出失败") }
+            }
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer) = viewModelFactory {
+            initializer { ExportViewModel(container) }
+        }
+    }
+}
+
+data class BackupUiState(
+    val working: Boolean = false,
+    val message: String? = null,
+    val error: String? = null,
+)
+
+class BackupViewModel(private val container: AppContainer) : ViewModel() {
+
+    private val _state = MutableStateFlow(BackupUiState())
+    val state: StateFlow<BackupUiState> = _state.asStateFlow()
+
+    fun export() {
+        if (_state.value.working) return
+        _state.update { it.copy(working = true, message = null, error = null) }
+        viewModelScope.launch {
+            try {
+                val zip = container.backupService.exportZip()
+                val path = withContext(Dispatchers.IO) { container.backupService.saveToDocuments(zip) }
+                _state.update { it.copy(working = false, message = path) }
+            } catch (t: Throwable) {
+                _state.update { it.copy(working = false, error = t.message ?: "导出失败") }
+            }
+        }
+    }
+
+    fun importFrom(uri: Uri) {
+        if (_state.value.working) return
+        _state.update { it.copy(working = true, message = null, error = null) }
+        viewModelScope.launch {
+            try {
+                val zip = withContext(Dispatchers.IO) {
+                    val file = java.io.File(container.appContext.cacheDir, "restore_input.zip")
+                    container.contentResolver.openInputStream(uri)?.use { input ->
+                        file.outputStream().use { out -> input.copyTo(out) }
+                    } ?: error("无法读取备份文件")
+                    file
+                }
+                val count = withContext(Dispatchers.IO) { container.backupService.importZip(zip) }
+                _state.update { it.copy(working = false, message = "IMPORTED:$count") }
+            } catch (t: Throwable) {
+                _state.update { it.copy(working = false, error = t.message ?: "恢复失败") }
+            }
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer) = viewModelFactory {
+            initializer { BackupViewModel(container) }
         }
     }
 }

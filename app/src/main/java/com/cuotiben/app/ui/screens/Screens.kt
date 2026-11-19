@@ -151,6 +151,9 @@ fun SettingsScreen(
     onOpenSubjects: () -> Unit,
     onOpenTags: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenExport: () -> Unit,
+    onOpenBackup: () -> Unit,
+    onOpenAi: () -> Unit,
 ) {
     val seeded by viewModel.seeded.collectAsStateWithLifecycle()
     val reminderEnabled by viewModel.reminderEnabled.collectAsStateWithLifecycle()
@@ -191,6 +194,11 @@ fun SettingsScreen(
                     onClick = onOpenTags,
                 )
                 SettingsRow(
+                    title = stringResource(R.string.backup_title),
+                    subtitle = stringResource(R.string.settings_backup_desc),
+                    onClick = onOpenBackup,
+                )
+                SettingsRow(
                     title = stringResource(R.string.trash_title),
                     subtitle = stringResource(R.string.settings_backup_desc),
                     onClick = onOpenTrash,
@@ -209,8 +217,16 @@ fun SettingsScreen(
                 )
             }
             SettingsGroup(title = stringResource(R.string.settings_group_output)) {
-                SettingsRow(stringResource(R.string.settings_print), stringResource(R.string.settings_print_desc))
-                SettingsRow(stringResource(R.string.settings_ai), stringResource(R.string.settings_ai_desc))
+                SettingsRow(
+                    title = stringResource(R.string.settings_print),
+                    subtitle = stringResource(R.string.settings_print_desc),
+                    onClick = onOpenExport,
+                )
+                SettingsRow(
+                    title = stringResource(R.string.settings_ai),
+                    subtitle = stringResource(R.string.settings_ai_desc),
+                    onClick = onOpenAi,
+                )
             }
             if (BuildConfig.DEBUG) {
                 SettingsGroup(title = stringResource(R.string.settings_dev)) {

@@ -25,9 +25,12 @@ import androidx.navigation.navArgument
 import com.cuotiben.app.CuotiBenApplication
 import com.cuotiben.app.R
 import com.cuotiben.app.navigation.Routes
+import com.cuotiben.app.ui.screens.AiSettingsScreen
+import com.cuotiben.app.ui.screens.BackupScreen
 import com.cuotiben.app.ui.screens.CameraScreen
 import com.cuotiben.app.ui.screens.CropScreen
 import com.cuotiben.app.ui.screens.EditScreen
+import com.cuotiben.app.ui.screens.ExportScreen
 import com.cuotiben.app.ui.screens.QuestionDetailScreen
 import com.cuotiben.app.ui.screens.QuestionsScreen
 import com.cuotiben.app.ui.screens.ResultScreen
@@ -37,8 +40,11 @@ import com.cuotiben.app.ui.screens.SettingsScreen
 import com.cuotiben.app.ui.screens.SubjectsScreen
 import com.cuotiben.app.ui.screens.TagsScreen
 import com.cuotiben.app.ui.screens.TrashScreen
+import com.cuotiben.app.ui.viewmodel.AiSettingsViewModel
+import com.cuotiben.app.ui.viewmodel.BackupViewModel
 import com.cuotiben.app.ui.viewmodel.CropViewModel
 import com.cuotiben.app.ui.viewmodel.EditViewModel
+import com.cuotiben.app.ui.viewmodel.ExportViewModel
 import com.cuotiben.app.ui.viewmodel.QuestionDetailViewModel
 import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
 import com.cuotiben.app.ui.viewmodel.ResultViewModel
@@ -173,6 +179,9 @@ fun CuotiBenApp() {
                     onOpenSubjects = { navController.navigate(Routes.SUBJECTS) },
                     onOpenTags = { navController.navigate(Routes.TAGS) },
                     onOpenTrash = { navController.navigate(Routes.TRASH) },
+                    onOpenExport = { navController.navigate(Routes.EXPORT) },
+                    onOpenBackup = { navController.navigate(Routes.BACKUP) },
+                    onOpenAi = { navController.navigate(Routes.AI_SETTINGS) },
                 )
             }
             composable(Routes.SUBJECTS) {
@@ -182,6 +191,18 @@ fun CuotiBenApp() {
             composable(Routes.TAGS) {
                 val vm: TagsViewModel = viewModel(factory = TagsViewModel.factory(container))
                 TagsScreen(viewModel = vm)
+            }
+            composable(Routes.AI_SETTINGS) {
+                val vm: AiSettingsViewModel = viewModel(factory = AiSettingsViewModel.factory(container))
+                AiSettingsScreen(viewModel = vm)
+            }
+            composable(Routes.BACKUP) {
+                val vm: BackupViewModel = viewModel(factory = BackupViewModel.factory(container))
+                BackupScreen(viewModel = vm)
+            }
+            composable(Routes.EXPORT) {
+                val vm: ExportViewModel = viewModel(factory = ExportViewModel.factory(container))
+                ExportScreen(viewModel = vm)
             }
             composable(Routes.TRASH) {
                 val vm: TrashViewModel = viewModel(factory = TrashViewModel.factory(container))

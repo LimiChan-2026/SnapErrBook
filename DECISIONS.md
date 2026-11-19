@@ -56,3 +56,15 @@
 ## D-013 CameraX 1.6.2
 - 选择 `1.6.2`（非最新 1.7.0），与 compileSdk 36 / AGP 9.0 组合可用。
 - 拍照用 `OnImageCapturedCallback` + `rotationDegrees` 旋正，避免引入 exifinterface 依赖。
+
+## D-014 新增 :core:export（纯 Kotlin 排版）
+- 分页/边距/缩放全部在纯算法层，PdfDocument 渲染留在 :app，便于 JVM 单测。
+
+## D-015 AI 配置与密钥
+- 配置存 SharedPreferences；API Key 用 Android Keystore AES/GCM 加密后存储。
+- 默认关闭；未配置注入 NoopAiAnalyzer，编辑页不显示 AI 按钮。
+- 调用前二次确认（显示 host + 内容）；结果必须「采纳」才写入。
+
+## D-016 Robolectric 测试使用空 Application
+- 背景：`CuotiBenApplication.onCreate` 会调度 WorkManager，Robolectric 下未初始化导致测试失败。
+- 决策：app 模块的 Robolectric 测试用 `@Config(application = android.app.Application::class)`，不启动真实 Application。

@@ -36,6 +36,12 @@ interface SubjectDao {
 
     @Query("SELECT COUNT(*) FROM subjects")
     suspend fun count(): Int
+
+    @Query("SELECT * FROM subjects ORDER BY id")
+    suspend fun allRaw(): List<SubjectEntity>
+
+    @Query("DELETE FROM subjects")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -114,6 +120,12 @@ interface QuestionDao {
 
     @Query("SELECT * FROM questions WHERE deletedAt IS NULL AND subjectId = :subjectId ORDER BY createdAt DESC")
     suspend fun bySubject(subjectId: Long): List<QuestionEntity>
+
+    @Query("SELECT * FROM questions ORDER BY id")
+    suspend fun allRaw(): List<QuestionEntity>
+
+    @Query("DELETE FROM questions")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -126,6 +138,12 @@ interface ReviewLogDao {
 
     @Query("SELECT COUNT(*) FROM review_logs WHERE reviewedAt >= :since")
     suspend fun countSince(since: Long): Int
+
+    @Query("SELECT * FROM review_logs ORDER BY id")
+    suspend fun allRaw(): List<ReviewLogEntity>
+
+    @Query("DELETE FROM review_logs")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -162,6 +180,18 @@ interface TagDao {
             "WHERE question_tags.tagId = :tagId AND questions.deletedAt IS NULL ORDER BY questions.createdAt DESC",
     )
     suspend fun questionsWithTag(tagId: Long): List<QuestionEntity>
+
+    @Query("SELECT * FROM tags ORDER BY id")
+    suspend fun allRaw(): List<TagEntity>
+
+    @Query("SELECT * FROM question_tags")
+    suspend fun allLinks(): List<QuestionTagCrossRef>
+
+    @Query("DELETE FROM tags")
+    suspend fun deleteAll()
+
+    @Query("DELETE FROM question_tags")
+    suspend fun deleteAllLinks()
 }
 
 @Dao
@@ -180,4 +210,10 @@ interface OcrJobDao {
 
     @Query("SELECT * FROM ocr_jobs ORDER BY createdAt DESC LIMIT 1")
     suspend fun latest(): OcrJobEntity?
+
+    @Query("SELECT * FROM ocr_jobs ORDER BY id")
+    suspend fun allRaw(): List<OcrJobEntity>
+
+    @Query("DELETE FROM ocr_jobs")
+    suspend fun deleteAll()
 }

@@ -15,6 +15,7 @@ import com.cuotiben.app.image.cropTo
 import com.cuotiben.app.image.decodeOriented
 import com.cuotiben.app.image.scaledToMaxEdge
 import com.cuotiben.app.image.toGrayImage
+import com.cuotiben.domain.ai.AiAnalysis
 import com.cuotiben.domain.model.OcrJob
 import com.cuotiben.domain.model.OcrJobStatuses
 import com.cuotiben.domain.model.Question
@@ -414,6 +415,47 @@ class EditViewModel(
     fun onStemChange(value: String) = _state.update { it.copy(stem = value) }
     fun onAnswerChange(value: String) = _state.update { it.copy(answer = value) }
     fun onAnalysisChange(value: String) = _state.update { it.copy(analysis = value) }
+
+    private val aiDelegate = EditAiDelegate(container)
+    private val _aiAnalyzing = MutableStateFlow(false)
+    val aiAnalyzing: StateFlow<Boolean> = _aiAnalyzing.asStateFlow()
+    private val _aiResult = MutableStateFlow<AiAnalysis?>(null)
+    val aiResult: StateFlow<AiAnalysis?> = _aiResult.asStateFlow()
+    private val _aiError = MutableStateFlow<String?>(null)
+    val aiError: StateFlow<String?> = _aiError.asStateFlow()
+
+    val aiConfigured: Boolean get() = aiDelegate.isConfigured
+    val aiHost: String get() = aiDelegate.host
+
+    fun runAiAnalysis() {
+        if (_aiAnalyzing.value) return
+        val stem = _state.value.stem
+        if (stem.isBlank()) return
+        _aiAnalyzing.value = true
+        _aiError.value = null
+        viewModelScope.launch {
+            aiDelegate.analyze(stem)
+                .onSuccess { _aiResult.value = it }
+                .onFailure { _aiError.value = it.message ?: "AI 调用失败" }
+            _aiAnalyzing.value = false
+        }
+    }
+
+    fun adoptAi() {
+        val result = _aiResult.value ?: return
+        _state.update { current ->
+            current.copy(
+                analysis = result.analysis ?: current.analysis,
+                answer = if (current.answer.isBlank()) result.answer ?: current.answer else current.answer,
+            )
+        }
+        _aiResult.value = null
+    }
+
+    fun dismissAi() {
+        _aiResult.value = null
+        _aiError.value = null
+    }
 
     fun save() {
         val s = _state.value

@@ -95,4 +95,35 @@
     <string name="notification_due_text">今天有 %1$d 道题待复习</string>
     <string name="settings_reminder">每日复习提醒</string>
     <string name="settings_reminder_desc">每天 08:00 提醒到期题目</string>
+    <string name="export_title">打印与导出</string>
+    <string name="export_columns">栏数</string>
+    <string name="export_share">导出 PDF 并分享</string>
+    <string name="export_print">打印</string>
+    <string name="export_working">正在生成 PDF…</string>
+    <string name="export_done">已生成 %1$s</string>
+    <string name="export_count">共 %1$d 道题</string>
+    <string name="backup_title">备份与恢复</string>
+    <string name="backup_export">导出备份（ZIP）</string>
+    <string name="backup_import">从 ZIP 恢复</string>
+    <string name="backup_working">处理中…</string>
+    <string name="backup_exported">已保存到 %1$s</string>
+    <string name="backup_imported">已恢复，当前 %1$d 道题</string>
+    <string name="ai_title">AI 分析</string>
+    <string name="ai_enable">启用 AI 分析（默认关闭）</string>
+    <string name="ai_base_url">Base URL</string>
+    <string name="ai_model">模型</string>
+    <string name="ai_api_key">API Key（Keystore 加密）</string>
+    <string name="ai_save">保存</string>
+    <string name="ai_test">测试连接</string>
+    <string name="ai_saved">已保存</string>
+    <string name="ai_testing">正在测试…</string>
+    <string name="ai_test_ok">连接成功</string>
+    <string name="ai_generate">AI 生成解析</string>
+    <string name="ai_confirm_title">确认发送</string>
+    <string name="ai_confirm_body">将发送到 %1$s：
+
+%2$s</string>
+    <string name="ai_result_title">AI 结果</string>
+    <string name="ai_adopt">采纳</string>
+    <string name="ai_confirm">发送</string>
 </resources>

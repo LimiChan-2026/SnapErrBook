@@ -7,11 +7,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,10 +28,22 @@ import com.cuotiben.app.ui.viewmodel.EditViewModel
 @Composable
 fun EditScreen(viewModel: EditViewModel, onDone: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val aiAnalyzing by viewModel.aiAnalyzing.collectAsStateWithLifecycle()
+    val aiResult by viewModel.aiResult.collectAsStateWithLifecycle()
+    val aiError by viewModel.aiError.collectAsStateWithLifecycle()
+    var confirmingAi by remember { mutableStateOf(false) }
 
     ScreenContainer(
         title = stringResource(R.string.edit_title),
         actions = {
+            if (viewModel.aiConfigured) {
+                TextButton(
+                    onClick = { confirmingAi = true },
+                    enabled = !aiAnalyzing,
+                ) {
+                    Text(stringResource(R.string.ai_generate))
+                }
+            }
             TextButton(
                 onClick = {
                     viewModel.save()
@@ -69,6 +86,38 @@ fun EditScreen(viewModel: EditViewModel, onDone: () -> Unit) {
                 maxLines = 8,
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (aiAnalyzing) {
+                CircularProgressIndicator()
+                Text(stringResource(R.string.ai_testing))
+            }
+            aiError?.let { message ->
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
+    }
+
+    if (confirmingAi) {
+        AiConfirmDialog(
+            host = viewModel.aiHost,
+            preview = state.stem,
+            onConfirm = {
+                confirmingAi = false
+                viewModel.runAiAnalysis()
+            },
+            onDismiss = { confirmingAi = false },
+        )
+    }
+
+    aiResult?.let { result ->
+        AiResultDialog(
+            answer = result.answer,
+            analysis = result.analysis,
+            onAdopt = viewModel::adoptAi,
+            onDismiss = viewModel::dismissAi,
+        )
     }
 }

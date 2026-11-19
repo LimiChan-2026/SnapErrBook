@@ -49,6 +49,8 @@ class ImageStore(private val context: Context) {
         return if (file.exists()) BitmapFactory.decodeFile(file.absolutePath) else null
     }
 
+    fun resolveFile(relativePath: String): File? = resolve(relativePath)
+
     fun delete(relativePath: String) {
         resolve(relativePath)?.delete()
     }

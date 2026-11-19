@@ -176,5 +176,28 @@ updated: 2026-11-19 23:10
 - 设置页「复习提醒」开关（SharedPreferences），开启时申请 POST_NOTIFICATIONS。
 - 验证：`:core:domain:test` 5 passed；真机通知 → **L4 待手测：M-13**。
 
+## T-70 PDF 排版引擎（DONE · L2）
+- 新模块 `:core:export`（纯 Kotlin）：`PageSpec`（A4 595×842、边距 45、1/2 栏）、`PrintLayoutEngine`（图片按栏宽与宽高比缩放、文本高度估算、跨栏/跨页、答案另起页）。
+- 9 个用例：单栏/双栏宽度、跨页、块不越界、答案页在题目后、图片比例与上限、文本高度、空列表、边距。
+- 验证：`:core:export:test` → **9 passed / 0 failed**。
+
+## T-71 PDF 渲染 + 打印/分享（DONE · L1）
+- `PdfExporter`：PdfDocument + Canvas + StaticLayout，图片按目标宽采样（inSampleSize），页脚页码/日期/标题。
+- 分享用 FileProvider；打印用 `PdfPrintAdapter` + PrintManager（A4）。
+- 设置 → 打印与导出：栏数 1/2、导出分享、打印。
+- 验证：`:app:assembleDebug` 绿；A4 实打印 → **L4 待手测：M-14**。
+
+## T-72 备份 / 恢复（DONE · L2）
+- `BackupManager`（:core:data）：六表 JSON 全量导出、整体替换导入（事务 + 原 id 保留）。
+- `BackupService`（:app）：ZIP = data.json + images/ + thumbs/；Q+ 写 MediaStore `Documents/错题本备份/`，低版本回退公共目录；恢复走 SAF 选择 ZIP + 防穿越解压。
+- 4 个用例：导出→清空→导入一致、替换导入、空值往返、空库。
+- 验证：`:core:data:testDebugUnitTest` → **16 passed**；真机 ZIP → **L4 待手测：M-15**。
+
+## T-73 AI 入口（DONE · L1）
+- `:core:domain` `AiAnalyzer` + `NoopAiAnalyzer`；`OpenAiCompatibleAnalyzer`（OkHttp，`POST {baseUrl}/chat/completions`），默认关闭。
+- `AiSettings`：开关/Base URL/Model + API Key Keystore AES-GCM 加密；设置页独立 AI 配置与测试连接。
+- 编辑页「AI 生成解析」：先弹确认（显示 host 与发送内容），结果必须点「采纳」才写入解析/答案；未配置时按钮不显示，全流程不受影响。
+- 验证：`:app:assembleDebug` 绿；真机（人类自备 key）→ **L4 待手测：M-16**。
+
 ## 决策记录
 见 `DECISIONS.md` D-001 ~ D-006。
