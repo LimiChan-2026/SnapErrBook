@@ -175,6 +175,26 @@ class DaoTest {
     }
 
     @Test
+    fun searchTreatsSymbolsInProblemTextAsLiterals() = runBlocking {
+        val dao = db.questionDao()
+        val percent = dao.insert(question(stem = "增长 5%"))
+        val subscript = dao.insert(question(stem = "递推式").copy(answerText = "a_n"))
+        val factorial = dao.insert(question(stem = "混合运算").copy(analysisText = "N!_%"))
+        dao.insert(question(stem = "增长 50，an"))
+
+        val expectedMatches = mapOf(
+            "%" to setOf(percent, factorial),
+            "_" to setOf(subscript, factorial),
+            "n!_%" to setOf(factorial),
+            "A_N" to setOf(subscript),
+        )
+        for ((keyword, ids) in expectedMatches) {
+            assertEquals(ids, dao.search(keyword).map { it.id }.toSet())
+            assertEquals(ids, dao.filterFlow(keyword, null, 20).first().map { it.id }.toSet())
+        }
+    }
+
+    @Test
     fun filterByKeywordAndSubject() = runBlocking {
         val math = db.subjectDao().insert(SubjectEntity(name = "数学", colorArgb = 1, sortOrder = 1))
         val chinese = db.subjectDao().insert(SubjectEntity(name = "语文", colorArgb = 2, sortOrder = 2))

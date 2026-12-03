@@ -44,6 +44,12 @@ interface SubjectDao {
     suspend fun deleteAll()
 }
 
+// 题干常含百分号和下标。先转义搜索词，再用 LIKE 做子串匹配。
+private const val KEYWORD_PATTERN =
+    "'%' || replace(replace(replace(:keyword, '!', '!!'), '%', '!%'), '_', '!_') || '%' ESCAPE '!'"
+private const val MATCHES_QUESTION_TEXT =
+    "(stemText LIKE $KEYWORD_PATTERN OR answerText LIKE $KEYWORD_PATTERN OR analysisText LIKE $KEYWORD_PATTERN)"
+
 @Dao
 interface QuestionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -77,10 +83,7 @@ interface QuestionDao {
     fun pageFlow(limit: Int = 20, offset: Int = 0): Flow<List<QuestionEntity>>
 
     @Query(
-        "SELECT * FROM questions WHERE deletedAt IS NULL AND (" +
-            "stemText LIKE '%' || :keyword || '%' OR " +
-            "answerText LIKE '%' || :keyword || '%' OR " +
-            "analysisText LIKE '%' || :keyword || '%') " +
+        "SELECT * FROM questions WHERE deletedAt IS NULL AND $MATCHES_QUESTION_TEXT " +
             "ORDER BY createdAt DESC, id DESC LIMIT :limit",
     )
     suspend fun search(keyword: String, limit: Int = 100): List<QuestionEntity>
@@ -103,8 +106,7 @@ interface QuestionDao {
     @Query(
         "SELECT * FROM questions WHERE deletedAt IS NULL " +
             "AND (:subjectId IS NULL OR subjectId = :subjectId) " +
-            "AND (:keyword = '' OR stemText LIKE '%' || :keyword || '%' " +
-            "OR answerText LIKE '%' || :keyword || '%' OR analysisText LIKE '%' || :keyword || '%') " +
+            "AND (:keyword = '' OR $MATCHES_QUESTION_TEXT) " +
             "ORDER BY createdAt DESC, id DESC LIMIT :limit OFFSET :offset",
     )
     fun filterFlow(keyword: String, subjectId: Long?, limit: Int, offset: Int = 0): Flow<List<QuestionEntity>>

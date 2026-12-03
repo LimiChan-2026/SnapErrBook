@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -118,13 +120,12 @@ fun ResultScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 if (state.subjects.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        state.subjects.take(5).forEach { subject ->
+                        items(state.subjects, key = { it.id }) { subject ->
                             FilterChip(
                                 selected = subject.id == state.selectedSubjectId,
                                 onClick = { viewModel.selectSubject(subject.id) },

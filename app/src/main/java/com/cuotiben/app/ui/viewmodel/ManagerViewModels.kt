@@ -38,7 +38,7 @@ class QuestionsViewModel(
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(QuestionFilter())
-    private val limit = MutableStateFlow(20)
+    private val limit = MutableStateFlow(PAGE_SIZE)
 
     val subjects: StateFlow<List<Subject>> = subjectRepository.activeFlow()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -52,22 +52,24 @@ class QuestionsViewModel(
     val filterState: StateFlow<QuestionFilter> = filter.asStateFlow()
 
     fun onKeywordChange(value: String) {
-        limit.value = 20
+        limit.value = PAGE_SIZE
         filter.update { it.copy(keyword = value) }
     }
 
     fun loadMore() {
         // 已取回的条数不足上限，说明没有更多
         if (questions.value.size < limit.value) return
-        limit.update { (it + 20).coerceAtMost(1000) }
+        limit.update { it + PAGE_SIZE }
     }
 
     fun onSubjectSelect(subjectId: Long?) {
-        limit.value = 20
+        limit.value = PAGE_SIZE
         filter.update { it.copy(subjectId = if (it.subjectId == subjectId) null else subjectId) }
     }
 
     companion object {
+        private const val PAGE_SIZE = 20
+
         fun factory(container: AppContainer) = viewModelFactory {
             initializer { QuestionsViewModel(container.questionRepository, container.subjectRepository) }
         }

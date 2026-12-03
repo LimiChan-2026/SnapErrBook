@@ -12,7 +12,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.lifecycle.viewModelScope
+import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
 import com.cuotiben.domain.model.Question
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import org.junit.Assert.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -105,6 +110,42 @@ class SearchAndTrashFlowTest {
         rule.onNodeWithText("数学测试").performClick()
         awaitNoText("阅读理解短文")
         awaitText("已知函数 f(x)=x+1")
+    }
+
+    @Test
+    fun pagingReachesOldestQuestionPastOneThousand() {
+        val repo = container.questionRepository
+        runBlocking {
+            for (index in 1..1001) {
+                repo.insert(
+                    Question(
+                        subjectId = 1,
+                        stemText = "练习 $index",
+                        createdAt = index.toLong(),
+                        updatedAt = now,
+                        dueAt = now,
+                    ),
+                )
+            }
+        }
+        val vm = QuestionsViewModel(repo, container.subjectRepository)
+        vm.viewModelScope.launch { vm.questions.collect {} }
+        try {
+            for (expected in 20..1000 step 20) {
+                rule.waitUntil(5_000) {
+                    pump()
+                    vm.questions.value.size == expected
+                }
+                vm.loadMore()
+            }
+            rule.waitUntil(5_000) {
+                pump()
+                vm.questions.value.size == 1001
+            }
+            assertEquals("练习 1", vm.questions.value.last().stemText)
+        } finally {
+            vm.viewModelScope.cancel()
+        }
     }
 
     @Test

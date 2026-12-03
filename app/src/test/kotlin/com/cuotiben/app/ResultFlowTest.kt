@@ -9,6 +9,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -110,6 +114,9 @@ class ResultFlowTest {
         }
 
         rule.onNodeWithText("切题结果").assertIsDisplayed()
+        rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
+            .performScrollToNode(hasText("地理"))
+        rule.onNodeWithText("地理").assertIsDisplayed().performClick()
 
         // 拖动后 #1 只剩 1 行（不可拆），#2 有 2 行；拆 #2
         rule.onAllNodesWithText("拆分")[1].performClick()
@@ -128,6 +135,11 @@ class ResultFlowTest {
         }
         assertTrue("session not cleared", container.draftSession.drafts.isEmpty())
         rule.onNodeWithText("搜索题干 / 答案 / 解析").assertIsDisplayed()
+
+        runBlocking {
+            val geographyId = container.subjectRepository.all().single { it.name == "地理" }.id
+            assertEquals(List(3) { geographyId }, container.questionRepository.page().map { it.subjectId })
+        }
 
         // 回归：曾因 saveState/restoreState 恢复到错题栈，点「拍照」落到「错题」
         rule.onNodeWithText("拍照").performClick()
