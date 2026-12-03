@@ -42,10 +42,12 @@ object DraftEditor {
         if (index !in 0 until drafts.size - 1) return drafts
         val a = drafts[index]
         val b = drafts[index + 1]
+        if (a.lineIndices.all { page.lines[it].box.centerY < y } &&
+            b.lineIndices.all { page.lines[it].box.centerY >= y }
+        ) return drafts
         val all = (a.lineIndices + b.lineIndices).distinct().sorted()
         if (all.size < 2) return drafts
-        val above = all.filter { page.lines[it].box.centerY < y }
-        val below = all.filterNot { it in above }
+        val (above, below) = all.partition { page.lines[it].box.centerY < y }
         if (above.isEmpty() || below.isEmpty()) return drafts
         val newA = recompute(a, page, above)
         val newB = recompute(b, page, below)
@@ -55,14 +57,16 @@ object DraftEditor {
         }
     }
 
-    fun mergeWithPrevious(drafts: List<DraftItem>, page: OcrPage?, index: Int): List<DraftItem> {
+    fun mergeWithPrevious(drafts: List<DraftItem>, index: Int): List<DraftItem> {
         if (index !in 1 until drafts.size) return drafts
         val prev = drafts[index - 1]
         val cur = drafts[index]
-        val mergedLines = (prev.lineIndices + cur.lineIndices).distinct()
-        val merged = recompute(prev, page, mergedLines).copy(
+        val merged = prev.copy(
+            bbox = prev.bbox.union(cur.bbox),
+            lineIndices = (prev.lineIndices + cur.lineIndices).distinct().sorted(),
             stemText = listOf(prev.stemText, cur.stemText).filter { it.isNotBlank() }.joinToString("\n"),
             answerText = listOf(prev.answerText, cur.answerText).filter { it.isNotBlank() }.joinToString("\n"),
+            analysisText = listOf(prev.analysisText, cur.analysisText).filter { it.isNotBlank() }.joinToString("\n"),
             number = prev.number ?: cur.number,
         )
         return drafts.toMutableList().apply {

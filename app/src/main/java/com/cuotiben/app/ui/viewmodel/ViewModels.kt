@@ -305,7 +305,7 @@ class ResultViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun mergeWithPrevious(index: Int) {
-        commit(DraftEditor.mergeWithPrevious(session.drafts, session.ocrPage, index))
+        commit(DraftEditor.mergeWithPrevious(session.drafts, index))
     }
 
     fun split(index: Int) {

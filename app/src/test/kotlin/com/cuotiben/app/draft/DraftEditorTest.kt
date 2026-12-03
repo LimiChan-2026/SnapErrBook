@@ -64,9 +64,39 @@ class DraftEditorTest {
     }
 
     @Test
+    fun movingWithinGapKeepsEditedDrafts() {
+        val drafts = listOf(
+            draft(listOf(0, 1)).copy(stemText = "校正后的第一题"),
+            draft(listOf(2, 3)).copy(stemText = "校正后的第二题"),
+        )
+        val moved = DraftEditor.moveBoundary(drafts, page, 0, y = 200f)
+        assertEquals(drafts, moved)
+        assertTrue(moved === drafts)
+    }
+
+    @Test
+    fun mergeKeepsBothAnalyses() {
+        val first = draft(listOf(0, 1)).copy(analysisText = "先代入")
+        val second = draft(listOf(2, 3)).copy(analysisText = "再化简")
+        val merged = DraftEditor.mergeWithPrevious(listOf(first, second), 1).single()
+        assertEquals("先代入\n再化简", merged.analysisText)
+    }
+
+    @Test
+    fun mergingRestoredDraftsIncludesBothImageRegions() {
+        val first = draft(listOf(0, 1)).copy(bbox = Box(15f, 50f, 580f, 170f))
+        val second = draft(listOf(2, 3)).copy(bbox = Box(40f, 280f, 650f, 390f))
+        val json = DraftSessionStore.draftsToJson(listOf(first, second))
+        val restored = DraftSessionStore.draftsFromJson(json)
+        val merged = DraftEditor.mergeWithPrevious(restored, 1).single()
+        assertEquals(Box(15f, 50f, 650f, 390f), merged.bbox)
+        assertEquals(listOf(0, 1, 2, 3), merged.lineIndices)
+    }
+
+    @Test
     fun mergeCombinesTextAndBounds() {
         val drafts = listOf(draft(listOf(0, 1), 1), draft(listOf(2, 3), 2))
-        val merged = DraftEditor.mergeWithPrevious(drafts, page, 1)
+        val merged = DraftEditor.mergeWithPrevious(drafts, 1)
         assertEquals(1, merged.size)
         assertEquals(listOf(0, 1, 2, 3), merged[0].lineIndices)
         assertTrue(merged[0].stemText.contains("1. 第一题"))
