@@ -3,12 +3,20 @@ phase: D0
 next_task: T-81
 blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
-last_green: 8f4f3a4
-last_verify: 2026-11-20 ./gradlew (7 模块 test) -> 108 passed / 0 failed；assembleDebug+Release 绿
-updated: 2026-11-20 00:40
+last_green: 5588dea
+last_verify: 2026-12-03 七模块全量测试及 assembleDebug，131 passed / 0 failed / 0 skipped
+updated: 2026-12-03 22:12
 -->
 
 # 进度
+
+## T-81 草稿校对内容保护
+
+计划：复现轻拖分割线与合并卡片时的内容丢失，修复草稿编辑，回归验证并同步说明。
+- 修复前草稿编辑测试输出 `11 tests completed, 3 failed`。分割线轻拖会改回 OCR 题干，合并会遗漏后一题解析，恢复草稿后合并还会遗漏后一题的图像区域。
+- 代码提交 `5588dea`。以两题原有题框的并集裁图，按卡片顺序拼接文字。分割线两侧的行归属相同时，直接保留原草稿。
+- L1–L3 验收命令：`./gradlew :core:segmentation:test :core:domain:test :core:image:test :core:export:test :core:data:testDebugUnitTest :core:ocr:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --offline --rerun-tasks --console=plain`。
+- 输出 `BUILD SUCCESSFUL in 51s`，`119 actionable tasks: 119 executed`。七模块 XML 合计 131 项通过、0 项失败、0 项跳过。M-07、M-08、M-09 真机待手测。
 
 ## T-00 环境探测（DONE · 只读）
 | 项 | 实测 |
