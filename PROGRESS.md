@@ -3,12 +3,20 @@ phase: D0
 next_task: T-81
 blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
-last_green: 5588dea
-last_verify: 2026-12-03 七模块全量测试及 assembleDebug，131 passed / 0 failed / 0 skipped
-updated: 2026-12-03 22:12
+last_green: a7c6458
+last_verify: 2026-12-03 七模块全量测试及 assembleDebug，133 passed / 0 failed / 0 skipped
+updated: 2026-12-03 22:32
 -->
 
 # 进度
+
+## T-81 录题科目与错题查找
+
+计划：复现录题科目截断、千题分页上限及搜索符号误匹配，修复后执行回归。
+- 修复前 3 项定向回归全部失败：无法在录题页选地理，1001 道题只加载前 1000 道，搜索百分号会命中无关题目。
+- 代码提交 `a7c6458`。科目按原有顺序横向滚动，错题列表按每批 20 道继续加载。题干、答案及解析共用字面子串匹配规则，可检索百分号、下划线及感叹号。
+- L1–L3 验收：`./gradlew :core:segmentation:test :core:domain:test :core:image:test :core:export:test :core:data:testDebugUnitTest :core:ocr:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --offline --rerun-tasks --console=plain`。
+- 输出 `BUILD SUCCESSFUL in 38s`，`119 actionable tasks: 119 executed`。XML 统计 133 项通过、0 项失败、0 项跳过。千题列表的真机帧率待测。
 
 ## T-81 草稿校对内容保护
 
