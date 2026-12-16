@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
  * L3 冒烟：4 个 Tab 可点击并切换到对应页面。不替代真机 L4。
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34], application = CuotiBenApplication::class)
+@Config(sdk = [34], application = SnapErrBookApplication::class)
 class NavigationSmokeTest {
 
     @get:Rule

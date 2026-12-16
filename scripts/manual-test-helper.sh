@@ -43,10 +43,11 @@ fi
 
 sleep 3
 "$ADB" exec-out screencap -p > "$OUT/01-launch.png"
-"$ADB" logcat -d -s CuotiBen:V AndroidRuntime:E > "$OUT/launch-logcat.txt"
+"$ADB" logcat -d -s SnapErrBook:V AndroidRuntime:E > "$OUT/launch-logcat.txt"
 "$ADB" shell dumpsys meminfo "$PKG" > "$OUT/meminfo.txt"
 
-MODEL=$("$ADB" shell getprop ro.product.model | tr -d '')
+MODEL=$("$ADB" shell getprop ro.product.model | tr -d '
+')
 REPORT="$OUT/report-template.md"
 {
   echo "# 手测结果模板"

@@ -4,10 +4,10 @@ import android.app.Application
 import android.util.Log
 import com.cuotiben.app.reminder.ReminderScheduler
 
-class CuotiBenApplication : Application() {
+class SnapErrBookApplication : Application() {
 
     companion object {
-        private const val TAG = "CuotiBen"
+        private const val TAG = "SnapErrBook"
     }
 
     lateinit var container: AppContainer

@@ -12,7 +12,7 @@ updated: 2026-12-16 22:45
 
 ## 示例题随仓库分发
 
-- `scripts/build_sample_backup.py` 把 `docs/case` 的 57 道样题打成 App 备份包 `docs/case/cuotiben-samples.zip`（data.json + images/ + thumbs/，3.2 MB）；同事克隆仓库后用「设置 → 备份与恢复 → 导入」即可得到示例题。导入是整体替换，README 已注明只在空库时使用。
+- `scripts/build_sample_backup.py` 把 `docs/case` 的 57 道样题打成 App 备份包 `docs/case/snaperrbook-samples.zip`（data.json + images/ + thumbs/，3.2 MB）；同事克隆仓库后用「设置 → 备份与恢复 → 导入」即可得到示例题。导入是整体替换，README 已注明只在空库时使用。
 - L3：`BackupServiceTest.repositorySampleBackupImports` 走真实导入路径校验：57 题、9 科目、57 张图片可解码、示例题干已合并折行。全量 153 passed / 0 failed。
 - 开发机向真机灌样图仍用 `scripts/import_cases_to_device.py`（直接写库，保留原题）。
 

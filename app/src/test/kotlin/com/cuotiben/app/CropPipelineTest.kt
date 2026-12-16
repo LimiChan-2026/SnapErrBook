@@ -28,11 +28,11 @@ import kotlin.math.abs
  * L3：待校正图 → 四角检测 → 透视校正 → OCR/切题 → 草稿会话。
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = CuotiBenApplication::class)
+@Config(sdk = [34], application = SnapErrBookApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CropPipelineTest {
 
-    private val app get() = RuntimeEnvironment.getApplication() as CuotiBenApplication
+    private val app get() = RuntimeEnvironment.getApplication() as SnapErrBookApplication
     private val container get() = app.container
 
     private class FakeOcrEngine : OcrEngine {

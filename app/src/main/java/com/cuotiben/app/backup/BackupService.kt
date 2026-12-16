@@ -26,7 +26,7 @@ class BackupService(
         val json = container.backupManager.exportJson()
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-        val zip = File(dir, "cuotiben_backup_$stamp.zip")
+        val zip = File(dir, "snaperrbook_backup_$stamp.zip")
 
         ZipOutputStream(zip.outputStream().buffered()).use { out ->
             out.putNextEntry(ZipEntry("data.json"))
@@ -122,6 +122,6 @@ class BackupService(
     }
 
     companion object {
-        const val FOLDER = "错题本备份"
+        const val FOLDER = "SnapErrBookBackup"
     }
 }

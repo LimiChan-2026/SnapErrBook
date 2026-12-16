@@ -1,10 +1,10 @@
-# 错题本（拍照 OCR 智能错题本）
+# 拍照OCR智能错题本 SnapErrBook
 
 个人自用的 Android 错题本：拍照 → 端侧 OCR → 自动切题 → 人工微调 → 入库 → 间隔复习 → A4 打印。
 
-- 包名：`com.cuotiben.app`　应用名：错题本　minSdk 26 / targetSdk 36
+- 包名：`com.cuotiben.app`　应用名：拍照OCR智能错题本（SnapErrBook）　minSdk 26 / targetSdk 36
 - 技术栈：Kotlin 2.2.10 · Jetpack Compose (M3) · Room · CameraX · ML Kit 中文 bundle · WorkManager
-- 开发规程：`docs/拍照OCR错题本-AI自动开发执行书.md`（最高优先级）
+- 开发规程：`docs/拍照OCR智能错题本-AI自动开发执行书.md`（最高优先级）
 
 ## 快速开始
 
@@ -86,7 +86,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## 数据与隐私
 
-- 全部数据在本地：`cuotiben.db`、`files/images/`、`files/thumbs/`；备份写到 `Documents/错题本备份/`。
+- 全部数据在本地：`cuotiben.db`、`files/images/`、`files/thumbs/`；备份写到 `Documents/SnapErrBookBackup/`。
 - AI 默认关闭；启用后 API Key 用 Android Keystore 加密，调用前二次确认，不采纳不写入。
 - 不提交 `local.properties`、keystore、试卷照片。
 

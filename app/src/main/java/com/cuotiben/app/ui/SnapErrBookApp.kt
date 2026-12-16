@@ -22,7 +22,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.cuotiben.app.CuotiBenApplication
+import com.cuotiben.app.SnapErrBookApplication
 import com.cuotiben.app.R
 import com.cuotiben.app.navigation.Routes
 import com.cuotiben.app.ui.screens.AiSettingsScreen
@@ -69,11 +69,11 @@ private enum class Tab(
 }
 
 @Composable
-fun CuotiBenApp() {
+fun SnapErrBookApp() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val container = (LocalContext.current.applicationContext as CuotiBenApplication).container
+    val container = (LocalContext.current.applicationContext as SnapErrBookApplication).container
 
     val switchTab: (String) -> Unit = { route ->
         // 不使用 saveState/restoreState：与嵌套路由（result/crop/edit/detail）组合时

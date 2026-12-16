@@ -2,7 +2,7 @@
 """把 docs/case 的样题打包成 App 可导入的备份 ZIP（设置 → 备份与恢复 → 导入）。
 
 用法：python scripts/build_sample_backup.py
-输出：docs/case/cuotiben-samples.zip（data.json + images/ + thumbs/，57 道示例题）
+输出：docs/case/snaperrbook-samples.zip（data.json + images/ + thumbs/，57 道示例题）
 注意：App 的备份导入是整体替换，示例包应在刚安装、还没有自己的题目时导入。
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE_DIR = ROOT / "docs" / "case"
-OUT = CASE_DIR / "cuotiben-samples.zip"
+OUT = CASE_DIR / "snaperrbook-samples.zip"
 
 # 与 SubjectRepositoryImpl.DEFAULT_SUBJECTS 一致
 DEFAULT_SUBJECTS = [

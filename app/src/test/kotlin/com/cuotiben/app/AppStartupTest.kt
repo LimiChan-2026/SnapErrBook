@@ -17,12 +17,12 @@ import org.robolectric.annotation.Config
  * L3 冒烟：真实 Application + MainActivity 启动与首帧组合，不替代真机 L4。
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = CuotiBenApplication::class)
+@Config(sdk = [34], application = SnapErrBookApplication::class)
 class AppStartupTest {
 
     @Test
     fun applicationBuildsContainer() {
-        val app = RuntimeEnvironment.getApplication() as CuotiBenApplication
+        val app = RuntimeEnvironment.getApplication() as SnapErrBookApplication
         assertNotNull(app.container)
     }
 

@@ -35,13 +35,13 @@ import kotlinx.coroutines.runBlocking
  * 用假 OCR 引擎替代 ML Kit（Robolectric 无法跑 ML Kit native）。
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34], application = CuotiBenApplication::class, qualifiers = "w411dp-h891dp-xhdpi")
+@Config(sdk = [34], application = SnapErrBookApplication::class, qualifiers = "w411dp-h891dp-xhdpi")
 class ResultFlowTest {
 
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private val container get() = (rule.activity.application as CuotiBenApplication).container
+    private val container get() = (rule.activity.application as SnapErrBookApplication).container
 
     private class FakeOcrEngine : OcrEngine {
         override val id = "fake"

@@ -17,7 +17,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.cuotiben.app.MainActivity
-import com.cuotiben.app.CuotiBenApplication
+import com.cuotiben.app.SnapErrBookApplication
 import com.cuotiben.app.R
 import com.cuotiben.domain.review.ReminderSchedule
 import java.util.concurrent.TimeUnit
@@ -28,7 +28,7 @@ class ReminderWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val app = applicationContext as? CuotiBenApplication ?: return Result.success()
+        val app = applicationContext as? SnapErrBookApplication ?: return Result.success()
         val due = app.container.questionRepository.dueCount(System.currentTimeMillis())
         if (due > 0) {
             NotificationHelper.notifyDue(applicationContext, due)

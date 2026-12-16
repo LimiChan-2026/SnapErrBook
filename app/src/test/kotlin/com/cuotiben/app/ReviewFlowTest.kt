@@ -20,13 +20,13 @@ import org.robolectric.annotation.Config
  * L3 端到端：复习页三档自评写入调度字段与 ReviewLog。
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34], application = CuotiBenApplication::class, qualifiers = "w411dp-h891dp-xhdpi")
+@Config(sdk = [34], application = SnapErrBookApplication::class, qualifiers = "w411dp-h891dp-xhdpi")
 class ReviewFlowTest {
 
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private val container get() = (rule.activity.application as CuotiBenApplication).container
+    private val container get() = (rule.activity.application as SnapErrBookApplication).container
 
     private var firstId = 0L
     private var secondId = 0L

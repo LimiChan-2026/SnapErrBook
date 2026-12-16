@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import com.cuotiben.app.CuotiBenApplication
+import com.cuotiben.app.SnapErrBookApplication
 import com.cuotiben.app.R
 import com.cuotiben.app.image.scaledToMaxEdge
 import com.cuotiben.app.ui.components.EmptyState
@@ -88,7 +88,7 @@ fun CameraScreen(onCaptured: () -> Unit) {
 private fun CameraPreview(onCaptured: () -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val container = (context.applicationContext as CuotiBenApplication).container
+    val container = (context.applicationContext as SnapErrBookApplication).container
     val scope = rememberCoroutineScope()
 
     val previewView = remember {

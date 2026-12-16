@@ -3,7 +3,7 @@
 > 有设备时先跑 `./scripts/manual-test-helper.sh`：安装 APK、记录冷启动耗时（T-14）、抓首屏截图/logcat/meminfo。
 
 状态：`待手测` / `VERIFIED` / `FAILED`
-失败时统一抓：`adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时统一抓：`adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 ## M-01 安装并启动（T-01a / T-01b）
 准备：`app/build/outputs/apk/debug/app-debug.apk`
@@ -13,7 +13,7 @@
 4. 依次点 4 个 Tab，看内容区标题是否跟着变
 5. 切到深色模式（系统设置）再启动一次
 预期：启动无崩溃；4 个 Tab 均可见可点；深色模式文字可读
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（模拟器已验：安装/冷启动/4 Tab 通过；仍需真机确认）（L3 已自检：Robolectric 启动 + 4 Tab 切换通过；视觉/权限仍需真机）
 
@@ -24,7 +24,7 @@
 3. 按一次返回键
 4. 再按一次返回键
 预期：4 页都能打开且标题正确；返回键不会闪退；第 3 步后仍停在应用内或按系统预期退出
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（模拟器已验并修复 bug：拍照 Tab 回退错题 → 已修复+回归测试；仍需真机确认）（L3 已自检：默认拍照页 → 4 Tab 切换通过；返回栈手感仍需真机）
 
@@ -36,7 +36,7 @@
 4. 点右上「保存」→ 应跳到「错题」页
 5. 看列表是否有 3 道题（1. 计算 2+3 的值 / 2. 计算 7×8 的值 / 3. 求 12÷4 的值）
 预期：3 道题出现且题干含答案行；杀进程重开列表仍在
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（模拟器已验：ML Kit 识别→3 题→保存→列表；仍需真机确认）
 
@@ -48,7 +48,7 @@
 4. 点「确认并识别」→ 等自动跳到错题页
 5. 看列表题目是否来自该照片
 预期：无需弹媒体权限；角点可拖动且跟手；识别结果合理；每题图片已裁剪
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（L3 已自检：合成图四角检测→校正→切题 3 题通过；拖拽手感/真实照片仍需手测）
 
@@ -58,7 +58,7 @@
 2. 导入照片 B（带阴影）→ 同上
 3. 导入照片 C（暗光）→ 同上
 预期：3 次都能识别出可用文本；B/C 不因阴影整片丢失
-失败时给我：3 次分别的截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：3 次分别的截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测
 
@@ -70,7 +70,7 @@
 4. 返回后再次进入拍照页；去系统设置撤销相机权限，再进拍照页
 5. 观察是否显示「需要相机权限」而不是崩溃
 预期：预览正常；拍照 1s 内得到图；拒绝权限不崩
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（模拟器已验：权限说明/授权/预览/拍摄→校正页；仍需真机确认）
 
@@ -81,7 +81,7 @@
 3. 改写第一题题干后，在两行文字之间轻拖红线，保持每行所属题目不变，核对改写的题干
 4. 再将红线拖过一行文字的中心，核对该行归属与相邻题框
 预期：一图多题分卡片；分割线可拖且题目归属跟着变
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（模拟器已验：拖动分割线改变题目归属；仍需真机确认）（L3 已自检：结果页 3 卡 → 拆分 4 卡 → 删除 → 保存入库通过；真机拖动/视觉仍需手测）
 
@@ -92,7 +92,7 @@
 3. 对任意卡片点「删除」→ 卡片消失
 4. 点右上「保存」→ 跳到错题页
 预期：三种操作都生效；保存后错题数与卡片数一致
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（模拟器已验：拆分→4 卡、合并、删除→3 卡；仍需真机确认）（L3 已自检：拆分/删除/保存跳转通过；真机手感仍需手测）
 
@@ -104,7 +104,7 @@
 4. 重新打开 App → 拍照页应出现「恢复未完成的录入（N 题）」
 5. 点恢复并核对编辑内容。将第二题合并到第一题后保存，打开详情核对题图覆盖了原先两题的范围
 预期：编辑生效；杀进程后可恢复
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（模拟器已验：编辑答案→force-stop→恢复后仍在；仍需真机确认）（L3 已自检：保存后入库并跳转错题页通过；杀进程恢复仍需真机）
 
@@ -129,7 +129,7 @@
 4. 详情点「移入回收站」→ 设置 → 回收站 → 恢复
 5. 再移入回收站 → 彻底删除
 预期：增删改查都生效；标签勾选后重进仍在；恢复后回到列表；彻底删除不可见
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（L3 已自检：软删除→回收站→恢复→彻底删除/清空通过；真机交互仍需手测）
 
@@ -141,7 +141,7 @@
 4. 全部评完后看是否显示「今日复习完成」
 5. 隔天再看该题是否按 1 天/6 天间隔重新出现
 预期：三档都能写入；完成后队列清空；次日按 SM-2 间隔出现
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测（模拟器已验：三档评完出现完成态；跨日未验；仍需真机确认）（L3 已自检：两题复习三档写入与 ReviewLog 通过；跨日/手感仍需真机）
 
@@ -202,7 +202,7 @@
 3. 系统深色模式逐个 Tab 走一遍
 4. 1000 条数据下快速滑动错题列表（见 M-10）
 预期：无崩溃；深色下文字可读；列表不掉帧
-失败时给我：截图 + `adb logcat -d -s CuotiBen:V AndroidRuntime:E | tail -80`
+失败时给我：截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
 
 状态：待手测
 

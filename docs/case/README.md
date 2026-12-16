@@ -5,7 +5,7 @@
 ```
 docs/case/
 ├── README.md              本文件
-├── cuotiben-samples.zip   57 道合成样题的 App 备份包（可一键导入）
+├── snaperrbook-samples.zip   57 道合成样题的 App 备份包（可一键导入）
 ├── printed/                36 张合成「纯打印题」      cases.json / cases.md 清单
 ├── handwritten/            21 张合成「打印题+手写作答」 cases.json / cases.md 清单
 └── real/                   真实拍摄样例（按学科分目录） cases.json 清单
@@ -19,9 +19,9 @@ docs/case/
 
 ## 一键导入到 App（推荐）
 
-`cuotiben-samples.zip` 是 App 的备份包格式（由 `scripts/build_sample_backup.py` 生成，`BackupServiceTest.repositorySampleBackupImports` 保证它能被当前版本导入）：
+`snaperrbook-samples.zip` 是 App 的备份包格式（由 `scripts/build_sample_backup.py` 生成，`BackupServiceTest.repositorySampleBackupImports` 保证它能被当前版本导入）：
 
-1. 把 `cuotiben-samples.zip` 传到手机；
+1. 把 `snaperrbook-samples.zip` 传到手机；
 2. App → 设置 → 备份与恢复 → **导入**，选择该 ZIP；
 3. 导入后错题集里就有 57 道示例题（36 道纯打印 + 21 道打印题配手写作答），科目、题干、答案、原图齐全，复习队列里全部到期。
 
@@ -35,7 +35,7 @@ docs/case/
 
 ## 相关脚本
 - `scripts/gen_cases.py`：重新生成 `printed/` 与 `handwritten/`（改题、加题都在这里）。
-- `scripts/build_sample_backup.py`：把合成样题打包成 `cuotiben-samples.zip`。
+- `scripts/build_sample_backup.py`：把合成样题打包成 `snaperrbook-samples.zip`。
 - `scripts/import_cases_to_device.py`：开发期直接把样题写进真机数据库（保留手机上原有题目）。
 
 ## 清单

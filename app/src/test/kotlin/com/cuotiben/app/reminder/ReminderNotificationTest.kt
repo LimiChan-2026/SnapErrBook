@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
  * L3：提醒通知的渠道、内容与权限拒绝分支（不验证 08:00 定时）。
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = com.cuotiben.app.CuotiBenApplication::class)
+@Config(sdk = [34], application = com.cuotiben.app.SnapErrBookApplication::class)
 class ReminderNotificationTest {
 
     private val app get() = RuntimeEnvironment.getApplication()

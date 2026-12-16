@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CuotiBen"
+rootProject.name = "SnapErrBook"
 include(":app")
 include(":core:segmentation")
 include(":core:domain")

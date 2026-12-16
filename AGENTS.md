@@ -1,9 +1,9 @@
 # AGENTS.md
 
 ## 项目
-拍照 OCR 智能错题本（Android / Kotlin / Compose），个人自用。
-工程根：`D:\Project\university\android-pro`
-执行规程：`docs/拍照OCR错题本-AI自动开发执行书.md`（最高优先级）；背景：`docs/拍照OCR错题本-AI开发流程书.md`
+拍照OCR智能错题本 SnapErrBook（Android / Kotlin / Compose），个人自用。
+工程根：`D:\Project\university\SnapErrBook`
+执行规程：`docs/拍照OCR智能错题本-AI自动开发执行书.md`（最高优先级）；背景：`docs/拍照OCR智能错题本-AI开发流程书.md`
 
 ## 每次会话开始
 1. 读本文件 → `PROGRESS.md` 顶部 RUN_STATE → `TASKS.md`。
@@ -12,7 +12,7 @@
 
 ## 铁律
 - 一次只做一张卡；不并行、不"顺手重构"。
-- 只改 `android-pro/` 内的文件；`D:\Project\university` 下其他目录一律不读不写。
+- 只改 `SnapErrBook/` 内的文件；`D:\Project\university` 下其他目录一律不读不写。
 - 每张卡必须跑验收命令并贴真实输出；绿了才提交。
 - 相机/权限/通知/打印/手感/准确率只能说"待手测"，不得声称已验证。
 - 不新增白名单外依赖；不升级 AGP/Kotlin/Compose/Gradle；不改 `.idea/` 和 `local.properties`。

@@ -30,13 +30,13 @@ import java.time.Duration
  * L3 端到端：搜索/科目筛选、软删除→回收站→恢复→彻底删除。
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34], application = CuotiBenApplication::class, qualifiers = "w411dp-h891dp-xhdpi")
+@Config(sdk = [34], application = SnapErrBookApplication::class, qualifiers = "w411dp-h891dp-xhdpi")
 class SearchAndTrashFlowTest {
 
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
-    private val container get() = (rule.activity.application as CuotiBenApplication).container
+    private val container get() = (rule.activity.application as SnapErrBookApplication).container
 
     private fun pump() {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(350))

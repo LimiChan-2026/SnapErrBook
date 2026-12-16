@@ -2,7 +2,7 @@ package com.cuotiben.app.backup
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import com.cuotiben.app.CuotiBenApplication
+import com.cuotiben.app.SnapErrBookApplication
 import com.cuotiben.domain.model.Question
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -17,10 +17,10 @@ import java.io.File
 import java.util.zip.ZipFile
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = CuotiBenApplication::class)
+@Config(sdk = [34], application = SnapErrBookApplication::class)
 class BackupServiceTest {
 
-    private val app get() = RuntimeEnvironment.getApplication() as CuotiBenApplication
+    private val app get() = RuntimeEnvironment.getApplication() as SnapErrBookApplication
     private val container get() = app.container
 
     private val now = 1_700_000_000_000L
@@ -53,7 +53,7 @@ class BackupServiceTest {
     /** 仓库自带的示例题备份包必须能被当前版本导入：57 题、9 科目、图片落盘。 */
     @Test
     fun repositorySampleBackupImports() = runBlocking {
-        val zip = File(System.getProperty("user.dir"), "../docs/case/cuotiben-samples.zip")
+        val zip = File(System.getProperty("user.dir"), "../docs/case/snaperrbook-samples.zip")
         assertTrue("示例包不存在：${zip.absolutePath}", zip.isFile)
         val count = container.backupService.importZip(zip)
         assertEquals(57, count)
