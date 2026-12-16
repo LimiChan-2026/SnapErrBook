@@ -1,9 +1,11 @@
 package com.cuotiben.ocr
 
 import android.graphics.Bitmap
+import android.graphics.Rect
 import com.cuotiben.segmentation.Box
 import com.cuotiben.segmentation.OcrLine
 import com.cuotiben.segmentation.OcrPage
+import com.cuotiben.segmentation.PageOrientation
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
@@ -38,6 +40,18 @@ class MlKitOcrEngine : OcrEngine {
     override suspend fun isAvailable(): Boolean = true
 }
 
+/**
+ * 优先用 ML Kit 的行角度（仅中文支持）；缺失时由首末字符框推断阅读方向。
+ */
+private fun lineAngle(line: Text.Line): Float? {
+    line.angle.takeIf { !it.isNaN() }?.let { return it }
+    val elements = line.elements
+    if (elements.size < 2) return null
+    return PageOrientation.readingAngle(elements.first().boundingBox?.toBox(), elements.last().boundingBox?.toBox())
+}
+
+private fun Rect.toBox(): Box = Box(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
+
 internal fun Text.toOcrPage(width: Int, height: Int, engineId: String): OcrPage {
     val lines = mutableListOf<OcrLine>()
     textBlocks.forEach { block ->
@@ -52,6 +66,7 @@ internal fun Text.toOcrPage(width: Int, height: Int, engineId: String): OcrPage 
                     bottom = rect.bottom.toFloat(),
                 ),
                 confidence = null,
+                angle = lineAngle(line),
             )
         }
     }

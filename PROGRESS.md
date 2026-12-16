@@ -5,10 +5,19 @@ blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
 last_green: a7c6458
 last_verify: 2026-12-03 七模块全量测试及 assembleDebug，133 passed / 0 failed / 0 skipped
-updated: 2026-12-03 22:32
+updated: 2026-12-16 21:00
 -->
 
 # 进度
+
+## T-81 真机反馈：拖角只能动一下 / 横拍页面不旋正
+
+计划：按真机（M2006J10C）反馈修复两个体验问题，L1/L2 回归后装机复测。
+- 拖角：`CropScreen` 的 `pointerInput(fitRect, corners)` 把 `corners` 当作 key，每移动一次角点就重启手势协程，所以一次触摸只能动一下。改为 `pointerInput(Unit)`，手势回调内用 `rememberUpdatedState` 读取最新角点与画布区域。
+- 横拍：拍照页锁竖屏，横握手机时页面在竖版图里是横躺的；透视校正只按四边长度输出横版图，OCR、切题与保存的题目图都继承该方向。现在 `ScanPipeline` 在首次 OCR 后按行角度（ML Kit 中文行角度，缺失时按首末字符框推断阅读方向）取多数方向，把页面顺时针旋正后重新识别；内置样图与拍照校正两条路径都改用旋正后的位图。
+- 新增 `core:segmentation` 的 `PageOrientation`（6 个单测）；`OcrLine` 增加 `angle` 字段。
+- L1/L2：`./gradlew :app:assembleDebug :core:segmentation:test :core:ocr:testDebugUnitTest :app:testDebugUnitTest` → `BUILD SUCCESSFUL`，XML 汇总 139 passed / 0 failed。APK 62.1 MB 已装到真机。
+- 待手测 M-19：调整边框页按住一个圆点连续拖动，应跟手。待手测 M-20：横握手机拍一张竖版试卷并校正，结果页与保存的题目图应为正立竖版；若出现上下颠倒，说明 ML Kit 行角度符号与预期相反，需把 `PageOrientation` 的取反处理打开。
 
 ## T-81 录题科目与错题查找
 

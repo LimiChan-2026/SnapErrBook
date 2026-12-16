@@ -73,7 +73,7 @@ class ScanViewModel(private val container: AppContainer) : ViewModel() {
                 container.draftSession.start(
                     jobId = output.jobId,
                     source = source,
-                    bitmap = bitmap,
+                    bitmap = output.bitmap,
                     page = output.page,
                     drafts = output.drafts,
                 )
@@ -219,7 +219,7 @@ class CropViewModel(private val container: AppContainer) : ViewModel() {
                 container.draftSession.start(
                     jobId = output.jobId,
                     source = "crop",
-                    bitmap = warpedBitmap,
+                    bitmap = output.bitmap,
                     page = output.page,
                     drafts = output.drafts,
                 )

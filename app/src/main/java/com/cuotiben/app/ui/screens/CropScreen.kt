@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,6 +102,8 @@ private fun CropBody(
     var draggingIndex by remember { mutableIntStateOf(-1) }
 
     val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
+    // 手势块以 Unit 为 key，避免 corners 每次更新都重启拖拽；内部通过最新值读取
+    val latestCorners by rememberUpdatedState(corners)
     val fitRect = remember(canvasSize, bitmap) {
         if (canvasSize.width == 0 || canvasSize.height == 0) {
             Rect.Zero
@@ -131,16 +134,17 @@ private fun CropBody(
                 .fillMaxWidth()
                 .weight(1f)
                 .onSizeChanged { canvasSize = it }
-                .pointerInput(fitRect, corners) {
+                .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = { pos ->
+                            val rect = fitRect
                             val threshold = 64f
                             var best = -1
                             var bestDist = Float.MAX_VALUE
-                            corners.forEachIndexed { index, point ->
+                            latestCorners.forEachIndexed { index, point ->
                                 val sp = Offset(
-                                    fitRect.left + point.x * fitRect.width,
-                                    fitRect.top + point.y * fitRect.height,
+                                    rect.left + point.x * rect.width,
+                                    rect.top + point.y * rect.height,
                                 )
                                 val d = hypot(sp.x - pos.x, sp.y - pos.y)
                                 if (d < bestDist) {
@@ -153,7 +157,8 @@ private fun CropBody(
                         onDragEnd = { draggingIndex = -1 },
                         onDragCancel = { draggingIndex = -1 },
                         onDrag = { change, _ ->
-                            if (draggingIndex >= 0 && fitRect.width > 0f) {
+                            val rect = fitRect
+                            if (draggingIndex >= 0 && rect.width > 0f) {
                                 val n = toNorm(change.position)
                                 viewModel.moveCorner(draggingIndex, n.x, n.y)
                             }
