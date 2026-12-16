@@ -273,6 +273,9 @@ CASES = [
 ]
 
 
+HAND_ANSWERS = {'yw-01': ['（1）黄鹤之飞尚不得过，猿猱欲度愁攀援', '（2）沙鸥翔集，锦鳞游泳'], 'yw-02': ['译：燕雀怎么知道鸿鹄的志向呢！', '“安”译为“怎么”，“之”为结构助词“的”'], 'yw-03': ['选A  叹为观止：赞美所见事物好到极点'], 'yw-04': ['拟人、排比。写出园子充满生机，', '表达了作者对自由童年生活的怀念。'], 'sx-01': ['（1）设f(x)=a(x+1)(x−3)，代入C(0,−3)', '  得 a=1，∴ f(x)=x²−2x−3', '（2）x<1时y随x增大而减小，最小值−4'], 'sx-02': ['（1）c²=a²+b²−2abcosC=4+9−6=7', '  ∴ c=√7', '（2）sinA/a=sinC/c，sinA=3×(√3/2)/√7=√21/7'], 'sx-03': ['（1）a₃=a₁+2d=7，S₄=4a₁+6d=24', '  解得 a₁=3，d=2，∴ aₙ=2n+1', '（2）bₙ=1/[(2n+1)(2n+3)]=½[1/(2n+1)−1/(2n+3)]', '  ∴ Tₙ=n/(3(2n+3))'], 'wl-01': ['（1）t停=20/5=4s<6s，x=20×4−½×5×16=40m', '（2）最后1s内位移=½×5×1²=2.5m'], 'wl-02': ['F−mgsinθ−μmgcosθ=ma', '30−10−10×(√3/3)×(√3/2)=2a', '30−10−5=2a，a=7.5m/s²'], 'wl-04': ['（1）v=√(2gh)=√400=20m/s', '（2）mgh/2=½mv²，v=10m/s，t=v/g=1s'], 'hx-01': ['选C  Fe→Fe²⁺失电子被氧化，Cu²⁺→Cu'], 'hx-02': ['选C  A应为Fe²⁺，B中CaCO₃不拆，D漏写H⁺+OH⁻'], 'hx-03': ['n(NaOH)=4/40=0.1mol', 'c=0.1/0.5=0.2mol/L', 'n=0.2×0.05=0.01mol'], 'sw-02': ['（1）亲本 DD × dd', '（2）子二代高茎 DD:Dd=1:2，纯合子占1/3'], 'sw-03': ['含有。光合作用释放的O₂全部来自水的光解', 'H₂¹⁸O光解产生¹⁸O₂'], 'ls-02': ['选C  《辛丑条约》签订标志完全沦为半殖民地半封建社会'], 'ls-03': ['①政治：君主立宪制确立 ②资本：殖民贸易、圈地运动', '③市场：殖民地广阔 ④技术：工场手工业积累'], 'dl-02': ['有利：增加就业，促进工业化和城市化，', '带动相关产业，促进经济发展', '不利：可能带来环境污染'], 'dl-04': ['（1）伦敦比北京晚8小时，为6月22日4:00', '（2）太阳直射北回归线（23°26′N）'], 'yy-02': ['11. B  12. A'], 'yy-04': ['Dear Peter,', "  I'm glad to tell you about the Spring Festival.", '  It falls on the first day of the Chinese lunar year...', '  Yours, Li Hua']}
+
+
 def make_paper(rng: random.Random, kind: str | None, dim: bool, tint) -> Image.Image:
     """生成带纹理的纸张底图。"""
     base = np.full((H, W, 3), 245, dtype=np.float32)
@@ -313,6 +316,62 @@ def wrap(line: str, fnt, max_width: int) -> list[str]:
 
 def draw_width(text: str, fnt) -> float:
     return fnt.getlength(text)
+
+
+INK_FONT = FONT_DIR / "STXINGKA.TTF"
+
+
+def draw_handwriting(draw: ImageDraw.ImageDraw, xy, text: str, size: int, ink, rng) -> int:
+    """逐字模拟手写：随机基线抖动、字距略变、整行微倾斜。返回行高。"""
+    fnt = ImageFont.truetype(str(INK_FONT), size)
+    x, y = xy
+    tilt = rng.uniform(-0.6, 1.0)  # 整行逐字下沉/上升
+    fb = ImageFont.truetype(str(FALLBACK_FONT), size)
+    for ch in text:
+        f = fb if _is_notdef(fnt, ch) else fnt
+        dy = tilt * (x - xy[0]) / 60 + rng.uniform(-2.5, 2.5)
+        draw.text((x, y + dy), ch, font=f, fill=ink)
+        x += f.getlength(ch) + rng.uniform(0.5, 3.0)
+    return size + 14
+
+
+def render_handwritten(case: dict, rng: random.Random) -> Image.Image:
+    """打印题目 + 学生手写作答 + 教师红笔批改。"""
+    img = make_paper(rng, case.get("paper"), dim=(rng.random() < 0.15),
+                     tint=rng.choice([(0, 0, 0), (4, 2, -6), (-2, 2, 4)]))
+    draw = ImageDraw.Draw(img)
+    f_body = font("song", 36)
+    x = rng.randint(110, 150)
+    y = rng.randint(120, 200)
+    for line in case["lines"]:
+        for seg in wrap(line, f_body, W - x - 120):
+            draw_text(draw, (x, y), seg, f_body, (30, 30, 34))
+            y += 50
+        y += 4
+    y += 26
+    # 分隔线：题目与手写作答之间
+    draw.line([(x, y), (W - x - 40, y)], fill=(120, 120, 120), width=2)
+    y += 30
+
+    ink = rng.choice([(18, 38, 120), (18, 38, 120), (25, 25, 30)])
+    size = rng.randint(40, 48)
+    for line in HAND_ANSWERS[case["id"]]:
+        y += draw_handwriting(draw, (x + rng.randint(10, 60), y), line, size, ink, rng) + 8
+
+    # 教师红笔批改
+    red = (205, 30, 30)
+    if rng.random() < 0.75:
+        hx, hy = W - rng.randint(260, 380), rng.randint(110, 170)
+        draw_handwriting(draw, (hx, hy), f"{rng.randint(78, 98)}分", 60, red, rng)
+    for _ in range(rng.randint(1, 3)):
+        mx, my = rng.randint(x + 40, W - 300), rng.randint(260, max(300, y - 40))
+        draw_handwriting(draw, (mx, my), rng.choice(["✓", "✗", "?"]), 46, red, rng)
+
+    img = img.rotate(rng.uniform(-1.8, 1.8), resample=Image.BICUBIC,
+                     fillcolor=rng.choice([(70, 68, 64), (40, 40, 40)]), expand=False)
+    img = perspective(img, rng)
+    img = img.filter(ImageFilter.GaussianBlur(rng.uniform(0.3, 1.0)))
+    return img
 
 
 def render_question(case: dict, rng: random.Random) -> Image.Image:
@@ -387,6 +446,24 @@ def main() -> None:
             "answer": case["answer"], "expected_text": "\n".join(case["lines"]),
         })
     (OUT / "cases.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    hw_dir = OUT / "handwritten"
+    hw_dir.mkdir(exist_ok=True)
+    hw_index = []
+    for case in CASES:
+        if case["id"] not in HAND_ANSWERS:
+            continue
+        img = render_handwritten(case, rng)
+        name = f"{case['id']}-hand.jpg"
+        img.save(hw_dir / name, quality=88, optimize=True)
+        hw_index.append({"id": case["id"] + "-hand", "file": "handwritten/" + name,
+                         "subject": case["subject"], "topic": case["topic"],
+                         "answer": chr(10).join(HAND_ANSWERS[case["id"]]),
+                         "expected_text": chr(10).join(case["lines"])})
+    (hw_dir / "cases.json").write_text(json.dumps(hw_index, ensure_ascii=False, indent=2), encoding="utf-8")
+    hw_rows = chr(10).join(
+        f"| {c['id']} | {c['subject']} | {c['topic']} | {c['file'].split('/')[-1]} |" for c in hw_index
+    )
     # README
     rows = "\n".join(
         f"| {c['id']} | {c['subject']} | {c['topic']} | {c['file']} | {c['answer']} |" for c in index
@@ -401,11 +478,20 @@ def main() -> None:
 - OCR / 切题回归：`cases.json` 里每张图的 `expected_text` 是渲染用的题干，可作识别准确率对照。
 - 打印后拍摄：直接打印任意一张图片即为一张 A4 单题试卷。
 
-## 清单
+## 清单（纯打印题）
 
 | ID | 学科 | 知识点 | 文件 | 答案 |
 |---|---|---|---|---|
 {rows}
+
+## 打印题 + 手写作答（`handwritten/`，{len(hw_index)} 张）
+
+上半部分为打印题目，分隔线以下是模拟学生用蓝/黑笔手写的作答，右上角有红笔得分，正文有 ✓/✗ 批改痕迹。
+用于测试「手写作答混在题目里」时切题边界是否正确。
+
+| ID | 学科 | 知识点 | 文件 |
+|---|---|---|---|
+{hw_rows}
 """
     (OUT / "README.md").write_text(readme, encoding="utf-8")
     print(f"generated {len(index)} images -> {OUT}")
