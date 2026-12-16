@@ -97,6 +97,15 @@ interface QuestionDao {
     @Query("DELETE FROM questions WHERE id = :id")
     suspend fun purge(id: Long)
 
+    @Query("UPDATE questions SET deletedAt = :at, updatedAt = :at WHERE id IN (:ids)")
+    suspend fun softDeleteAll(ids: Collection<Long>, at: Long)
+
+    @Query("UPDATE questions SET deletedAt = NULL, updatedAt = :at WHERE id IN (:ids)")
+    suspend fun restoreAll(ids: Collection<Long>, at: Long)
+
+    @Query("DELETE FROM questions WHERE id IN (:ids)")
+    suspend fun purgeAll(ids: Collection<Long>)
+
     @Query("SELECT * FROM questions WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC")
     suspend fun trash(): List<QuestionEntity>
 

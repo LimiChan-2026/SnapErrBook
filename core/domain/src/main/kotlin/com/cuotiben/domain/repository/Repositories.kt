@@ -20,8 +20,11 @@ interface QuestionRepository {
     suspend fun dueQueue(now: Long, limit: Int = 30): List<Question>
     suspend fun search(keyword: String, limit: Int = 100): List<Question>
     suspend fun softDelete(id: Long)
+    suspend fun softDelete(ids: Collection<Long>)
     suspend fun restore(id: Long)
+    suspend fun restore(ids: Collection<Long>)
     suspend fun purge(id: Long)
+    suspend fun purge(ids: Collection<Long>)
     suspend fun trash(): List<Question>
     suspend fun purgeAllTrash()
 }

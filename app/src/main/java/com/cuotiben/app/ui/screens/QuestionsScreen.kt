@@ -1,6 +1,8 @@
 package com.cuotiben.app.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,16 +17,19 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuotiben.app.R
 import com.cuotiben.app.ui.components.EmptyState
 import com.cuotiben.app.ui.components.ScreenContainer
+import com.cuotiben.app.ui.components.SelectionActionBar
 import com.cuotiben.app.ui.viewmodel.QuestionsViewModel
 import com.cuotiben.domain.model.Question
 import java.time.Instant
@@ -48,9 +54,30 @@ fun QuestionsScreen(
     val questions by viewModel.questions.collectAsStateWithLifecycle()
     val subjects by viewModel.subjects.collectAsStateWithLifecycle()
     val filter by viewModel.filterState.collectAsStateWithLifecycle()
+    val selecting by viewModel.selecting.collectAsStateWithLifecycle()
+    val selectedIds by viewModel.selectedIds.collectAsStateWithLifecycle()
 
-    ScreenContainer(title = stringResource(R.string.tab_questions)) {
+    ScreenContainer(
+        title = stringResource(R.string.tab_questions),
+        actions = {
+            if (!selecting) {
+                TextButton(onClick = viewModel::enterSelection, enabled = questions.isNotEmpty()) {
+                    Text(stringResource(R.string.selection_enter))
+                }
+            }
+        },
+    ) {
         Column(modifier = Modifier.fillMaxSize()) {
+            if (selecting) {
+                SelectionActionBar(
+                    count = selectedIds.size,
+                    onSelectAll = viewModel::selectAllVisible,
+                    onCancel = viewModel::clearSelection,
+                    actions = listOf(
+                        stringResource(R.string.selection_delete) to viewModel::deleteSelected,
+                    ),
+                )
+            }
             OutlinedTextField(
                 value = filter.keyword,
                 onValueChange = viewModel::onKeywordChange,
@@ -104,7 +131,13 @@ fun QuestionsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(questions, key = { it.id }) { question ->
-                        QuestionCard(question = question, onClick = { onOpenQuestion(question.id) })
+                        QuestionCard(
+                            question = question,
+                            selecting = selecting,
+                            selected = question.id in selectedIds,
+                            onClick = { if (selecting) viewModel.toggleSelection(question.id) else onOpenQuestion(question.id) },
+                            onLongClick = { viewModel.toggleSelection(question.id) },
+                        )
                     }
                 }
             }
@@ -112,14 +145,25 @@ fun QuestionsScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun QuestionCard(question: Question, onClick: () -> Unit) {
+private fun QuestionCard(
+    question: Question,
+    selecting: Boolean,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (selecting) {
+                Checkbox(checked = selected, onCheckedChange = { onClick() })
+            }
+            Column(modifier = Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = question.stemText,
                 style = MaterialTheme.typography.bodyLarge,
@@ -144,6 +188,7 @@ private fun QuestionCard(question: Question, onClick: () -> Unit) {
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
             }
         }
     }

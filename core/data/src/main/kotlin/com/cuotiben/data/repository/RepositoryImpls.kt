@@ -61,9 +61,21 @@ class QuestionRepositoryImpl(
 
     override suspend fun softDelete(id: Long) = dao.softDelete(id, clock())
 
+    override suspend fun softDelete(ids: Collection<Long>) {
+        if (ids.isNotEmpty()) dao.softDeleteAll(ids, clock())
+    }
+
     override suspend fun restore(id: Long) = dao.restore(id, clock())
 
+    override suspend fun restore(ids: Collection<Long>) {
+        if (ids.isNotEmpty()) dao.restoreAll(ids, clock())
+    }
+
     override suspend fun purge(id: Long) = dao.purge(id)
+
+    override suspend fun purge(ids: Collection<Long>) {
+        if (ids.isNotEmpty()) dao.purgeAll(ids)
+    }
 
     override suspend fun trash(): List<Question> = dao.trash().map { it.toDomain() }
 

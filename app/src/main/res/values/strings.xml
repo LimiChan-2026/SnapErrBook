@@ -77,6 +77,15 @@
     <string name="trash_purge">彻底删除</string>
     <string name="trash_purge_all">清空回收站</string>
     <string name="trash_empty">回收站为空</string>
+    <string name="selection_enter">选择</string>
+    <string name="selection_count">已选 %1$d 项</string>
+    <string name="selection_select_all">全选</string>
+    <string name="selection_delete">删除所选</string>
+    <string name="selection_restore">恢复所选</string>
+    <string name="selection_purge">彻底删除所选</string>
+    <string name="selection_purge_title">彻底删除所选题目？</string>
+    <string name="selection_purge_confirm">确定删除</string>
+    <string name="selection_purge_text">将删除 %1$d 道题目，删除后无法恢复。</string>
     <string name="settings_dev">开发</string>
     <string name="settings_seed">生成 1000 条测试数据</string>
     <string name="settings_seeded">已生成</string>

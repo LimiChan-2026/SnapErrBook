@@ -51,6 +51,41 @@ class QuestionsViewModel(
 
     val filterState: StateFlow<QuestionFilter> = filter.asStateFlow()
 
+    private val _selecting = MutableStateFlow(false)
+    val selecting: StateFlow<Boolean> = _selecting.asStateFlow()
+
+    private val _selectedIds = MutableStateFlow<Set<Long>>(emptySet())
+    val selectedIds: StateFlow<Set<Long>> = _selectedIds.asStateFlow()
+
+    fun enterSelection() {
+        _selecting.value = true
+    }
+
+    fun toggleSelection(id: Long) {
+        _selecting.value = true
+        _selectedIds.update { if (id in it) it - id else it + id }
+    }
+
+    fun selectAllVisible() {
+        _selecting.value = true
+        _selectedIds.update { it + questions.value.map { q -> q.id } }
+    }
+
+    fun clearSelection() {
+        _selecting.value = false
+        _selectedIds.value = emptySet()
+    }
+
+    /** 批量移入回收站，完成后退出多选。 */
+    fun deleteSelected() {
+        val ids = _selectedIds.value
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            questionRepository.softDelete(ids)
+            clearSelection()
+        }
+    }
+
     fun onKeywordChange(value: String) {
         limit.value = PAGE_SIZE
         filter.update { it.copy(keyword = value) }
@@ -230,6 +265,49 @@ class TrashViewModel(private val repository: QuestionRepository) : ViewModel() {
 
     val trashed: StateFlow<List<Question>> = repository.trashFlow()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _selecting = MutableStateFlow(false)
+    val selecting: StateFlow<Boolean> = _selecting.asStateFlow()
+
+    private val _selectedIds = MutableStateFlow<Set<Long>>(emptySet())
+    val selectedIds: StateFlow<Set<Long>> = _selectedIds.asStateFlow()
+
+    fun enterSelection() {
+        _selecting.value = true
+    }
+
+    fun toggleSelection(id: Long) {
+        _selecting.value = true
+        _selectedIds.update { if (id in it) it - id else it + id }
+    }
+
+    fun selectAllVisible() {
+        _selecting.value = true
+        _selectedIds.update { it + trashed.value.map { q -> q.id } }
+    }
+
+    fun clearSelection() {
+        _selecting.value = false
+        _selectedIds.value = emptySet()
+    }
+
+    fun restoreSelected() {
+        val ids = _selectedIds.value
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            repository.restore(ids)
+            clearSelection()
+        }
+    }
+
+    fun purgeSelected() {
+        val ids = _selectedIds.value
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            repository.purge(ids)
+            clearSelection()
+        }
+    }
 
     fun restore(id: Long) {
         viewModelScope.launch { repository.restore(id) }
