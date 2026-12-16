@@ -5,10 +5,16 @@ blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
 last_green: a7c6458
 last_verify: 2026-12-03 七模块全量测试及 assembleDebug，133 passed / 0 failed / 0 skipped
-updated: 2026-12-16 22:25
+updated: 2026-12-16 22:45
 -->
 
 # 进度
+
+## 示例题随仓库分发
+
+- `scripts/build_sample_backup.py` 把 `docs/case` 的 57 道样题打成 App 备份包 `docs/case/cuotiben-samples.zip`（data.json + images/ + thumbs/，3.2 MB）；同事克隆仓库后用「设置 → 备份与恢复 → 导入」即可得到示例题。导入是整体替换，README 已注明只在空库时使用。
+- L3：`BackupServiceTest.repositorySampleBackupImports` 走真实导入路径校验：57 题、9 科目、57 张图片可解码、示例题干已合并折行。全量 153 passed / 0 failed。
+- 开发机向真机灌样图仍用 `scripts/import_cases_to_device.py`（直接写库，保留原题）。
 
 ## T-81 真机反馈：题干小问被折成多行
 

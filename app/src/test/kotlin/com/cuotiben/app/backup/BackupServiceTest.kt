@@ -50,6 +50,21 @@ class BackupServiceTest {
         )
     }
 
+    /** 仓库自带的示例题备份包必须能被当前版本导入：57 题、9 科目、图片落盘。 */
+    @Test
+    fun repositorySampleBackupImports() = runBlocking {
+        val zip = File(System.getProperty("user.dir"), "../docs/case/cuotiben-samples.zip")
+        assertTrue("示例包不存在：${zip.absolutePath}", zip.isFile)
+        val count = container.backupService.importZip(zip)
+        assertEquals(57, count)
+        assertEquals(9, container.subjectRepository.all().size)
+        val withImage = container.questionRepository.search("").filter { it.imagePath != null }
+        assertEquals(57, withImage.size)
+        val sample = container.imageStore.load(withImage.first().imagePath!!)
+        assertNotNull(sample)
+        assertTrue("示例题干不应把小问拆成折行", withImage.any { it.source == "sample:sx-01" && it.stemText.contains("并求出函数的最大值或最小值") })
+    }
+
     @Test
     fun zipContainsJsonAndImages() = runBlocking {
         seedQuestion(withImage = true)
