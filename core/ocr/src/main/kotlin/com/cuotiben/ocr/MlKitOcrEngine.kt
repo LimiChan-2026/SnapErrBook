@@ -41,13 +41,18 @@ class MlKitOcrEngine : OcrEngine {
 }
 
 /**
- * 优先用 ML Kit 的行角度（仅中文支持）；缺失时由首末字符框推断阅读方向。
+ * 行角度（顺时针约定）。竖排文字以首末字符的阅读方向为准（左右两种横拍方向都能区分），
+ * ML Kit 行角度仅作兜底（主要用于倒置 180° 的判断）。
  */
 private fun lineAngle(line: Text.Line): Float? {
-    line.angle.takeIf { !it.isNaN() }?.let { return it }
     val elements = line.elements
-    if (elements.size < 2) return null
-    return PageOrientation.readingAngle(elements.first().boundingBox?.toBox(), elements.last().boundingBox?.toBox())
+    val reading = if (elements.size >= 2) {
+        PageOrientation.readingAngle(elements.first().boundingBox?.toBox(), elements.last().boundingBox?.toBox())
+    } else {
+        null
+    }
+    if (reading != null && reading != 0f) return reading
+    return line.angle.takeIf { !it.isNaN() } ?: reading
 }
 
 private fun Rect.toBox(): Box = Box(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
