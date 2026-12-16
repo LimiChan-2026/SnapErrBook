@@ -2,7 +2,7 @@
 """把 docs/case 的样题打包成 App 可导入的备份 ZIP（设置 → 备份与恢复 → 导入）。
 
 用法：python scripts/build_sample_backup.py
-输出：docs/case/snaperrbook-samples.zip（data.json + images/ + thumbs/，66 道示例题（36 纯打印 + 21 手写作答 + 9 AI 生成仿真卷））
+输出：docs/case/snaperrbook-samples.zip（data.json + images/ + thumbs/，66 道示例题（36 纯打印 + 21 手写作答 + 9 实拍样式卷））
 注意：App 的备份导入是整体替换，示例包应在刚安装、还没有自己的题目时导入。
 """
 from __future__ import annotations
@@ -62,7 +62,7 @@ def webp(src: Path, max_edge: int, quality: int) -> bytes:
 
 def main() -> None:
     sets = [(CASE_DIR / "printed", "cases.json", ""), (CASE_DIR / "handwritten", "cases.json", "handwritten/"),
-            (CASE_DIR / "ai-generated", "cases.json", "ai-generated/")]
+            (CASE_DIR / "photos", "cases.json", "photos/")]
     entries = [dict(e, base=base) for base, name, _ in sets for e in json.loads((base / name).read_text(encoding="utf-8"))]
     subjects = {name: i + 1 for i, (name, _) in enumerate(DEFAULT_SUBJECTS)}
     questions = []

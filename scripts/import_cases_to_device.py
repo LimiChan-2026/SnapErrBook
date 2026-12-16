@@ -111,7 +111,7 @@ def webp(src: Path, max_edge: int, quality: int) -> bytes:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial", default="rcxoea7tcyypqwg6")
-    ap.add_argument("--only", choices=["case", "handwritten", "ai"], default=None)
+    ap.add_argument("--only", choices=["case", "handwritten", "photos"], default=None)
     ap.add_argument("--images-only", action="store_true", help="只补写图片文件，不改数据库")
     args = ap.parse_args()
 
@@ -121,8 +121,8 @@ def main() -> None:
         sets.append((CASE_DIR / "printed", CASE_DIR / "printed" / "cases.json", ""))
     if args.only in (None, "handwritten"):
         sets.append((CASE_DIR / "handwritten", CASE_DIR / "handwritten" / "cases.json", "手写"))
-    if args.only in (None, "ai"):
-        sets.append((CASE_DIR / "ai-generated", CASE_DIR / "ai-generated" / "cases.json", "AI生成"))
+    if args.only in (None, "photos"):
+        sets.append((CASE_DIR / "photos", CASE_DIR / "photos" / "cases.json", "实拍"))
     items = [(d, e) for d, f, _ in sets for e in json.loads(f.read_text(encoding="utf-8"))]
 
     if args.images_only:
