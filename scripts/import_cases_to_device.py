@@ -118,7 +118,7 @@ def main() -> None:
 
     sets = []
     if args.only in (None, "case"):
-        sets.append((CASE_DIR, CASE_DIR / "cases.json", ""))
+        sets.append((CASE_DIR / "printed", CASE_DIR / "printed" / "cases.json", ""))
     if args.only in (None, "handwritten"):
         sets.append((CASE_DIR / "handwritten", CASE_DIR / "handwritten" / "cases.json", "手写"))
     items = [(d, e) for d, f, _ in sets for e in json.loads(f.read_text(encoding="utf-8"))]

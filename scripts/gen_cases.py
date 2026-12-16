@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "case"
+PRINTED_DIR = OUT / "printed"
 FONT_DIR = Path("C:/Windows/Fonts")
 
 FONTS = {
@@ -435,17 +436,17 @@ def perspective(img: Image.Image, rng: random.Random) -> Image.Image:
 
 def main() -> None:
     rng = random.Random(20261216)
-    OUT.mkdir(parents=True, exist_ok=True)
+    PRINTED_DIR.mkdir(parents=True, exist_ok=True)
     index = []
     for case in CASES:
         img = render_question(case, rng)
         name = f"{case['id']}.jpg"
-        img.save(OUT / name, quality=88, optimize=True)
+        img.save(PRINTED_DIR / name, quality=88, optimize=True)
         index.append({
             "id": case["id"], "file": name, "subject": case["subject"], "topic": case["topic"],
             "answer": case["answer"], "expected_text": "\n".join(case["lines"]),
         })
-    (OUT / "cases.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+    (PRINTED_DIR / "cases.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
 
     hw_dir = OUT / "handwritten"
     hw_dir.mkdir(exist_ok=True)
@@ -464,37 +465,15 @@ def main() -> None:
     hw_rows = chr(10).join(
         f"| {c['id']} | {c['subject']} | {c['topic']} | {c['file'].split('/')[-1]} |" for c in hw_index
     )
-    # README
-    rows = "\n".join(
+    # 各子目录的清单（根目录 README.md 由人工维护，不被覆盖）
+    rows = chr(10).join(
         f"| {c['id']} | {c['subject']} | {c['topic']} | {c['file']} | {c['answer']} |" for c in index
     )
-    readme = f"""# 各学科单题样图（合成）
-
-共 {len(index)} 张，一张图一道题，覆盖语文 / 数学 / 英语 / 物理 / 化学 / 生物 / 政治 / 历史 / 地理。
-由 `scripts/gen_cases.py` 生成（合成纸张 + 随机倾斜/透视/噪点/手写批注），不含任何真实试卷，可随意提交与分发。
-
-## 用途
-- 拍照 → 调整边框 → 切题：把图片导入手机相册，用 App 的「相册导入」逐张测试。
-- OCR / 切题回归：`cases.json` 里每张图的 `expected_text` 是渲染用的题干，可作识别准确率对照。
-- 打印后拍摄：直接打印任意一张图片即为一张 A4 单题试卷。
-
-## 清单（纯打印题）
-
-| ID | 学科 | 知识点 | 文件 | 答案 |
-|---|---|---|---|---|
-{rows}
-
-## 打印题 + 手写作答（`handwritten/`，{len(hw_index)} 张）
-
-上半部分为打印题目，分隔线以下是模拟学生用蓝/黑笔手写的作答，右上角有红笔得分，正文有 ✓/✗ 批改痕迹。
-用于测试「手写作答混在题目里」时切题边界是否正确。
-
-| ID | 学科 | 知识点 | 文件 |
-|---|---|---|---|
-{hw_rows}
-"""
-    (OUT / "README.md").write_text(readme, encoding="utf-8")
-    print(f"generated {len(index)} images -> {OUT}")
+    header_p = "| ID | 学科 | 知识点 | 文件 | 答案 |" + chr(10) + "|---|---|---|---|---|" + chr(10)
+    (PRINTED_DIR / "cases.md").write_text(header_p + rows + chr(10), encoding="utf-8")
+    header_h = "| ID | 学科 | 知识点 | 文件 |" + chr(10) + "|---|---|---|---|" + chr(10)
+    (hw_dir / "cases.md").write_text(header_h + hw_rows + chr(10), encoding="utf-8")
+    print(f"generated {len(index)} images -> {PRINTED_DIR}")
 
 
 if __name__ == "__main__":

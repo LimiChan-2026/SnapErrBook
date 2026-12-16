@@ -61,7 +61,7 @@ def webp(src: Path, max_edge: int, quality: int) -> bytes:
 
 
 def main() -> None:
-    sets = [(CASE_DIR, "cases.json", ""), (CASE_DIR / "handwritten", "cases.json", "handwritten/")]
+    sets = [(CASE_DIR / "printed", "cases.json", ""), (CASE_DIR / "handwritten", "cases.json", "handwritten/")]
     entries = [dict(e, base=base) for base, name, _ in sets for e in json.loads((base / name).read_text(encoding="utf-8"))]
     subjects = {name: i + 1 for i, (name, _) in enumerate(DEFAULT_SUBJECTS)}
     questions = []
