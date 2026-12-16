@@ -83,3 +83,9 @@
 - 背景：模拟器走查发现，对只有 1 行的题点「拆分」会按 bbox 折半复制出两条相同文本。
 - 决策：`DraftEditor.split` 仅当草稿 ≥2 行且存在行数据时生效；结果页「拆分」按钮同步禁用。
 - 回归：`DraftEditorTest.splitRejectsSingleLineDraft`；`ResultFlowTest` 改为拆分 2 行的第 2 张卡片。
+
+## D-12 项目更名为 SnapErrBook，保留包名与数据库名（2026-12-16）
+
+- 决定：工程名改为 `SnapErrBook`（中文名「拍照OCR智能错题本」），文件夹改为 `D:/Project/university/SnapErrBook`；`applicationId`/代码包名仍为 `com.cuotiben.app`，Room 库文件仍为 `cuotiben.db`。
+- 原因：改包名会让它变成另一个 App，真机上已装的版本与数据无法自动迁移；库文件改名则 Room 会新建空库。保留二者可零成本升级。
+- 影响：用户可见名称（桌面图标、备份目录、导出 ZIP 前缀、主题名、日志 tag、示例包文件名、文档与脚本路径）全部改为 SnapErrBook；代码内部标识（包名、`CuotiBenDatabase`、`cuotiben.db`）保持不变。
