@@ -22,8 +22,8 @@ class PageOrientationTest {
 
     @Test
     fun sidewaysPageIsRotatedToUpright() {
-        assertEquals(90, PageOrientation.rotationDegrees(page(90f, 88f, 91f, 90f)))
-        assertEquals(270, PageOrientation.rotationDegrees(page(-90f, -92f, -89f)))
+        assertEquals(270, PageOrientation.rotationDegrees(page(90f, 88f, 91f, 90f)))
+        assertEquals(90, PageOrientation.rotationDegrees(page(-90f, -92f, -89f)))
     }
 
     @Test
@@ -46,7 +46,7 @@ class PageOrientationTest {
         assertNull(PageOrientation.readingAngle(null, Box(0f, 0f, 1f, 1f)))
         assertNull(PageOrientation.readingAngle(Box(0f, 0f, 1f, 1f), Box(0.5f, 0.5f, 1.5f, 1.5f)))
         assertEquals(0f, PageOrientation.readingAngle(Box(0f, 0f, 10f, 10f), Box(20f, 1f, 30f, 11f)))
-        assertEquals(90f, PageOrientation.readingAngle(Box(0f, 100f, 10f, 110f), Box(1f, 20f, 11f, 30f)))
-        assertEquals(-90f, PageOrientation.readingAngle(Box(0f, 20f, 10f, 30f), Box(1f, 100f, 11f, 110f)))
+        assertEquals(-90f, PageOrientation.readingAngle(Box(0f, 100f, 10f, 110f), Box(1f, 20f, 11f, 30f)))
+        assertEquals(90f, PageOrientation.readingAngle(Box(0f, 20f, 10f, 30f), Box(1f, 100f, 11f, 110f)))
     }
 }

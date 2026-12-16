@@ -17,7 +17,7 @@ updated: 2026-12-16 21:00
 - 横拍：拍照页锁竖屏，横握手机时页面在竖版图里是横躺的；透视校正只按四边长度输出横版图，OCR、切题与保存的题目图都继承该方向。现在 `ScanPipeline` 在首次 OCR 后按行角度（ML Kit 中文行角度，缺失时按首末字符框推断阅读方向）取多数方向，把页面顺时针旋正后重新识别；内置样图与拍照校正两条路径都改用旋正后的位图。
 - 新增 `core:segmentation` 的 `PageOrientation`（6 个单测）；`OcrLine` 增加 `angle` 字段。
 - L1/L2：`./gradlew :app:assembleDebug :core:segmentation:test :core:ocr:testDebugUnitTest :app:testDebugUnitTest` → `BUILD SUCCESSFUL`，XML 汇总 139 passed / 0 failed。APK 62.1 MB 已装到真机。
-- 待手测 M-19：调整边框页按住一个圆点连续拖动，应跟手。待手测 M-20：横握手机拍一张竖版试卷并校正，结果页与保存的题目图应为正立竖版；若出现上下颠倒，说明 ML Kit 行角度符号与预期相反，需把 `PageOrientation` 的取反处理打开。
+- 待手测 M-19：调整边框页按住一个圆点连续拖动，应跟手。待手测 M-20：横握手机拍一张竖版试卷并校正，结果页与保存的题目图应为正立竖版；真机首测出现上下颠倒：ML Kit 行角度实为顺时针约定，已在 `PageOrientation` 改为按 `360-angle` 旋正并更新单测，待复测。
 
 ## T-81 录题科目与错题查找
 
