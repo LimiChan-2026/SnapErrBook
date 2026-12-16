@@ -3,6 +3,7 @@ package com.cuotiben.app.draft
 import com.cuotiben.segmentation.Box
 import com.cuotiben.segmentation.OcrPage
 import com.cuotiben.segmentation.QuestionDraft
+import com.cuotiben.segmentation.QuestionText
 
 /**
  * 草稿的几何/文本重算与编辑操作（合并、拆分、边界移动）。可纯 JVM 测试。
@@ -23,7 +24,7 @@ object DraftEditor {
         if (page == null || lineIndices.isEmpty()) return item.copy(lineIndices = lineIndices)
         val boxes = lineIndices.map { page.lines[it].box }
         val union = boxes.reduce { a, b -> a.union(b) }.pad(PADDING)
-        val text = lineIndices.sortedBy { page.lines[it].box.top }.joinToString("\n") { page.lines[it].text }
+        val text = QuestionText.join(lineIndices.sortedBy { page.lines[it].box.top }.map { page.lines[it].text })
         return item.copy(
             bbox = union,
             stemText = text,

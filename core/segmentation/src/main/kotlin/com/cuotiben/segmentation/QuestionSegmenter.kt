@@ -219,7 +219,7 @@ class QuestionSegmenter(
         val padded = union.pad(paddingPx).clamp(0f, 0f, page.width.toFloat(), page.height.toFloat())
         return QuestionDraft(
             bbox = padded,
-            text = sorted.joinToString("\n") { it.line.text },
+            text = QuestionText.join(sorted.map { it.line.text }),
             lineIndices = sorted.map { it.index }.sorted(),
             confidence = confidence,
             number = number,

@@ -5,10 +5,18 @@ blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
 last_green: a7c6458
 last_verify: 2026-12-03 七模块全量测试及 assembleDebug，133 passed / 0 failed / 0 skipped
-updated: 2026-12-16 21:55
+updated: 2026-12-16 22:25
 -->
 
 # 进度
+
+## T-81 真机反馈：题干小问被折成多行
+
+计划：OCR 行拼成题干时，被排版折行的句子经常被拆成多行（如「（2）…并求出函数」与「的最大值或最小值。」各占一行），阅读体验差。
+- 新增 `core:segmentation` 的 `QuestionText.join`：上一行以句末标点（。？！；：）结尾、或下一行以小问/选项编号（（1）/1./①/A./第x问）开头时才另起一行，否则视为同一句折行直接拼接；中文之间不加空格，英文单词之间补空格。
+- 切题（`QuestionSegmenter`）与草稿重算（`DraftEditor.recompute`）统一改用该规则。
+- L2：`QuestionTextTest` 5 项（折行合并、小问与选项保留、英文空格、空行丢弃、圈码另起一行）；全量 145 passed / 0 failed。
+- 另：新增 `scripts/import_cases_to_device.py`，把 `docs/case` 的 57 张样图（含手写版）直接写入真机数据库（备份在 `build/case-import-*/backup`）；真机上已导入 57 题 + 原有 15 题 = 72 题，详情页图片/题干/答案正常。待手测 M-22：拍照或导入后题干是否不再把一个小问拆成多行。
 
 ## T-81 真机反馈：错题与回收站多选批量删除
 
