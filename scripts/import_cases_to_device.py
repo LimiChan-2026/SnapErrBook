@@ -111,7 +111,7 @@ def webp(src: Path, max_edge: int, quality: int) -> bytes:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--serial", default="rcxoea7tcyypqwg6")
-    ap.add_argument("--only", choices=["case", "handwritten"], default=None)
+    ap.add_argument("--only", choices=["case", "handwritten", "ai"], default=None)
     ap.add_argument("--images-only", action="store_true", help="只补写图片文件，不改数据库")
     args = ap.parse_args()
 
@@ -121,14 +121,19 @@ def main() -> None:
         sets.append((CASE_DIR / "printed", CASE_DIR / "printed" / "cases.json", ""))
     if args.only in (None, "handwritten"):
         sets.append((CASE_DIR / "handwritten", CASE_DIR / "handwritten" / "cases.json", "手写"))
+    if args.only in (None, "ai"):
+        sets.append((CASE_DIR / "ai-generated", CASE_DIR / "ai-generated" / "cases.json", "AI生成"))
     items = [(d, e) for d, f, _ in sets for e in json.loads(f.read_text(encoding="utf-8"))]
 
     if args.images_only:
         for base, _, _ in sets:
             for entry in json.loads((base / "cases.json").read_text(encoding="utf-8")):
                 name = f"case-{entry['id']}"
-                push_bytes(args.serial, f"files/images/{name}.webp", webp(base / Path(entry['file']).name, 1600, 80))
-                push_bytes(args.serial, f"files/thumbs/{name}.webp", webp(base / Path(entry['file']).name, 256, 80))
+                src = base / entry['file']
+                if not src.exists():
+                    src = base / Path(entry['file']).name
+                push_bytes(args.serial, f"files/images/{name}.webp", webp(src, 1600, 80))
+                push_bytes(args.serial, f"files/thumbs/{name}.webp", webp(src, 256, 80))
         print("图片已补写")
         return
 
@@ -153,11 +158,14 @@ def main() -> None:
         if source in existing_sources:
             skipped += 1
             continue
-        stem = join_lines(entry["expected_text"].split("\n"))
+        stem = join_lines(entry.get("expected_text", entry.get("stem", "")).split("\n"))
         answer = entry.get("answer") or None
         name = f"case-{entry['id']}"
-        push_bytes(args.serial, f"files/images/{name}.webp", webp(base / Path(entry['file']).name, 1600, 80))
-        push_bytes(args.serial, f"files/thumbs/{name}.webp", webp(base / Path(entry['file']).name, 256, 80))
+        src = base / entry['file']
+        if not src.exists():
+            src = base / Path(entry['file']).name
+        push_bytes(args.serial, f"files/images/{name}.webp", webp(src, 1600, 80))
+        push_bytes(args.serial, f"files/thumbs/{name}.webp", webp(src, 256, 80))
 
         cur.execute("SELECT id FROM subjects WHERE name = ? AND archived = 0", (entry["subject"],))
         row = cur.fetchone()

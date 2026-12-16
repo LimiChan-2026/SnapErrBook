@@ -56,10 +56,11 @@ class BackupServiceTest {
         val zip = File(System.getProperty("user.dir"), "../docs/case/snaperrbook-samples.zip")
         assertTrue("示例包不存在：${zip.absolutePath}", zip.isFile)
         val count = container.backupService.importZip(zip)
-        assertEquals(57, count)
+        assertEquals(66, count)
         assertEquals(9, container.subjectRepository.all().size)
         val withImage = container.questionRepository.search("").filter { it.imagePath != null }
-        assertEquals(57, withImage.size)
+        assertEquals(66, withImage.size)
+        assertTrue("AI 生成样例应带题干与答案", withImage.any { it.source == "sample:ai-hx-01" && it.stemText.contains("SO₂") && !it.answerText.isNullOrBlank() })
         val sample = container.imageStore.load(withImage.first().imagePath!!)
         assertNotNull(sample)
         assertTrue("示例题干不应把小问拆成折行", withImage.any { it.source == "sample:sx-01" && it.stemText.contains("并求出函数的最大值或最小值") })

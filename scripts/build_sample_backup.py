@@ -2,7 +2,7 @@
 """把 docs/case 的样题打包成 App 可导入的备份 ZIP（设置 → 备份与恢复 → 导入）。
 
 用法：python scripts/build_sample_backup.py
-输出：docs/case/snaperrbook-samples.zip（data.json + images/ + thumbs/，57 道示例题）
+输出：docs/case/snaperrbook-samples.zip（data.json + images/ + thumbs/，66 道示例题（36 纯打印 + 21 手写作答 + 9 AI 生成仿真卷））
 注意：App 的备份导入是整体替换，示例包应在刚安装、还没有自己的题目时导入。
 """
 from __future__ import annotations
@@ -61,18 +61,21 @@ def webp(src: Path, max_edge: int, quality: int) -> bytes:
 
 
 def main() -> None:
-    sets = [(CASE_DIR / "printed", "cases.json", ""), (CASE_DIR / "handwritten", "cases.json", "handwritten/")]
+    sets = [(CASE_DIR / "printed", "cases.json", ""), (CASE_DIR / "handwritten", "cases.json", "handwritten/"),
+            (CASE_DIR / "ai-generated", "cases.json", "ai-generated/")]
     entries = [dict(e, base=base) for base, name, _ in sets for e in json.loads((base / name).read_text(encoding="utf-8"))]
     subjects = {name: i + 1 for i, (name, _) in enumerate(DEFAULT_SUBJECTS)}
     questions = []
     files: dict[str, bytes] = {}
     for i, e in enumerate(entries):
         qid = i + 1
-        stem = join_lines(e["expected_text"].split("\n"))
+        stem = join_lines(e.get("expected_text", e.get("stem", "")).split("\n"))
         answer = e.get("answer")
         created = BASE_TIME + i * 3_600_000
         image_name = f"sample-{e['id']}.webp"
-        src = e["base"] / Path(e["file"]).name
+        src = e["base"] / e["file"]
+        if not src.exists():
+            src = e["base"] / Path(e["file"]).name
         files[f"images/{image_name}"] = webp(src, 1600, 80)
         files[f"thumbs/{image_name}"] = webp(src, 256, 80)
         questions.append({
