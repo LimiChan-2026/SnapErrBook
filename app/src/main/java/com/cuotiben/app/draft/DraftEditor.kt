@@ -24,7 +24,7 @@ object DraftEditor {
         if (page == null || lineIndices.isEmpty()) return item.copy(lineIndices = lineIndices)
         val boxes = lineIndices.map { page.lines[it].box }
         val union = boxes.reduce { a, b -> a.union(b) }.pad(PADDING)
-        val text = QuestionText.join(lineIndices.sortedBy { page.lines[it].box.top }.map { page.lines[it].text })
+        val text = QuestionText.joinLocated(lineIndices.sortedBy { page.lines[it].box.top }.map { page.lines[it] })
         return item.copy(
             bbox = union,
             stemText = text,

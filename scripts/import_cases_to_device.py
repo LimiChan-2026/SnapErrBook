@@ -28,7 +28,7 @@ PKG = "com.cuotiben.app"
 DB_REL = "databases/cuotiben.db"
 NOW = int(time.time() * 1000)
 
-ITEM_START = re.compile(r"^(?:[（(]\s*\d+\s*[)）]|\d+\s*[.．、]|[①-⑳]|[A-Ha-h]\s*[.．、]|第\s*[一二三四五六七八九十\d]+\s*[问小题])")
+ITEM_START = re.compile(r"^(?:[（(]\s*(?:[一二三四五六七八九十\d]+|[A-Ha-h])\s*[)）]|\d+\s*[)）.．、]|[①-⑳]|[A-Ha-h]\s*[.．、)）]|第\s*[一二三四五六七八九十\d]+\s*[问小题题]|(?:答|解|证明|分析|解析|注|提示)\s*[：:])")
 LINE_ENDERS = set("。？！；：!?;:")
 
 
