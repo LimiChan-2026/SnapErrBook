@@ -11,4 +11,11 @@ captures/
 *.apk
 *.keystore
 *.jks
+__pycache__/
+*.pyc
+# 内部流程文档仅本地保留，不入库
+docs/HANDOFF.md
+docs/拍照OCR智能错题本-AI开发流程书.md
+docs/拍照OCR智能错题本-AI自动开发执行书.md
+docs/拍照OCR智能错题本-开发计划书.md
 docs/manual-shots/
