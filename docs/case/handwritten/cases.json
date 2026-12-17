@@ -1,0 +1,170 @@
+[
+  {
+    "id": "yw-01-hand",
+    "file": "handwritten/yw-01-hand.jpg",
+    "subject": "语文",
+    "topic": "古诗文默写",
+    "answer": "（1）黄鹤之飞尚不得过，猿猱欲度愁攀援\n（2）沙鸥翔集，锦鳞游泳",
+    "expected_text": "1. 补写出下列句子中的空缺部分。\n（1）《蜀道难》中“____________，____________”两句，运用夸张手法极言蜀道之高险，\n连善飞之鸟、善攀之猿都为之发愁。\n（2）《岳阳楼记》中“____________，____________”两句，描写了鸟儿盘旋、鱼儿畅游的景象。"
+  },
+  {
+    "id": "yw-02-hand",
+    "file": "handwritten/yw-02-hand.jpg",
+    "subject": "语文",
+    "topic": "文言文阅读",
+    "answer": "译：燕雀怎么知道鸿鹄的志向呢！\n“安”译为“怎么”，“之”为结构助词“的”",
+    "expected_text": "2. 阅读下面的文言文，完成后面的题目。\n   陈涉少时，尝与人佣耕，辍耕之垄上，怅恨久之，曰：“苟富贵，无相忘。”佣者笑而应曰：\n“若为佣耕，何富贵也？”陈涉太息曰：“嗟乎！燕雀安知鸿鹄之志哉！”\n   把文中画线的句子翻译成现代汉语：燕雀安知鸿鹄之志哉！"
+  },
+  {
+    "id": "yw-03-hand",
+    "file": "handwritten/yw-03-hand.jpg",
+    "subject": "语文",
+    "topic": "成语运用",
+    "answer": "选A  叹为观止：赞美所见事物好到极点",
+    "expected_text": "3. 下列各句中，加点成语使用恰当的一项是（  ）\nA. 这幅画出自年轻画家之手，画中山水气象万千，令人叹为观止。\nB. 他平时粗心大意，这次考试却一字不差地默写出了全文，真是首当其冲。\nC. 面对困难，我们要首当其冲，勇敢地承担起自己的责任。\nD. 运动会上，同学们不耻下问，互相帮助，取得了优异的成绩。"
+  },
+  {
+    "id": "yw-04-hand",
+    "file": "handwritten/yw-04-hand.jpg",
+    "subject": "语文",
+    "topic": "现代文阅读",
+    "answer": "拟人、排比。写出园子充满生机，\n表达了作者对自由童年生活的怀念。",
+    "expected_text": "4. 阅读下面的文字，完成后面的问题。\n   故乡的园子，在记忆里总是绿的。春天，榆树梅先开，接着是喇叭花、黄瓜花……\n花开了，就像睡醒了似的；鸟飞了，就像在天上逛似的；虫子叫了，就像在说话似的。\n   问题：作者写“花开了，就像睡醒了似的”，运用了什么修辞手法？有什么表达效果？"
+  },
+  {
+    "id": "sx-01-hand",
+    "file": "handwritten/sx-01-hand.jpg",
+    "subject": "数学",
+    "topic": "二次函数",
+    "answer": "（1）设f(x)=a(x+1)(x−3)，代入C(0,−3)\n  得 a=1，∴ f(x)=x²−2x−3\n（2）x<1时y随x增大而减小，最小值−4",
+    "expected_text": "5. 已知二次函数 f(x) = ax² + bx + c（a ≠ 0）的图象经过点 A(−1, 0)、B(3, 0)、C(0, −3)。\n（1）求这个二次函数的解析式；\n（2）当 x 取何值时，y 随 x 的增大而减小？并求出函数的最大值或最小值。"
+  },
+  {
+    "id": "sx-02-hand",
+    "file": "handwritten/sx-02-hand.jpg",
+    "subject": "数学",
+    "topic": "三角函数",
+    "answer": "（1）c²=a²+b²−2abcosC=4+9−6=7\n  ∴ c=√7\n（2）sinA/a=sinC/c，sinA=3×(√3/2)/√7=√21/7",
+    "expected_text": "6. 在△ABC 中，角 A、B、C 所对的边分别为 a、b、c，已知 a = 2，b = 3，C = 60°。\n（1）求边 c 的长；\n（2）求 sin A 的值。"
+  },
+  {
+    "id": "sx-03-hand",
+    "file": "handwritten/sx-03-hand.jpg",
+    "subject": "数学",
+    "topic": "数列",
+    "answer": "（1）a₃=a₁+2d=7，S₄=4a₁+6d=24\n  解得 a₁=3，d=2，∴ aₙ=2n+1\n（2）bₙ=1/[(2n+1)(2n+3)]=½[1/(2n+1)−1/(2n+3)]\n  ∴ Tₙ=n/(3(2n+3))",
+    "expected_text": "7. 已知等差数列 {aₙ} 的前 n 项和为 Sₙ，且 a₃ = 7，S₄ = 24。\n（1）求数列 {aₙ} 的通项公式；\n（2）设 bₙ = 1/(aₙaₙ₊₁)，求数列 {bₙ} 的前 n 项和 Tₙ。"
+  },
+  {
+    "id": "yy-02-hand",
+    "file": "handwritten/yy-02-hand.jpg",
+    "subject": "英语",
+    "topic": "完形填空",
+    "answer": "11. B  12. A",
+    "expected_text": "10. 阅读下面短文，从每题所给的 A、B、C、D 四个选项中选出可以填入空白处的最佳选项。\n    Last summer, I volunteered at a local hospital. At first I was nervous, but the nurses\nthere were so kind that I soon felt  11  . One day, an old man thanked me with a big\nsmile, and I realized that helping others could bring me real  12  .\n11. A. lonely     B. comfortable     C. bored     D. tired\n12. A. happiness  B. trouble         C. luck       D. money"
+  },
+  {
+    "id": "yy-04-hand",
+    "file": "handwritten/yy-04-hand.jpg",
+    "subject": "英语",
+    "topic": "书面表达",
+    "answer": "Dear Peter,\n  I'm glad to tell you about the Spring Festival.\n  It falls on the first day of the Chinese lunar year...\n  Yours, Li Hua",
+    "expected_text": "14. 书面表达（满分 25 分）\n    假设你是李华，你的英国朋友 Peter 对中国传统文化感兴趣。请根据以下提示，给他写一封\n电子邮件，介绍中国的传统节日——春节。内容包括：\n    1. 春节的时间；2. 春节的主要活动（贴春联、吃年夜饭、拜年等）；3. 邀请他来中国过年。\n    注意：1. 词数 100 左右；2. 可以适当增加细节，以使行文连贯。"
+  },
+  {
+    "id": "wl-01-hand",
+    "file": "handwritten/wl-01-hand.jpg",
+    "subject": "物理",
+    "topic": "匀变速直线运动",
+    "answer": "（1）t停=20/5=4s<6s，x=20×4−½×5×16=40m\n（2）最后1s内位移=½×5×1²=2.5m",
+    "expected_text": "15. 一辆汽车以 20 m/s 的速度匀速行驶，刹车后以 5 m/s² 的加速度做匀减速直线运动，\n求：（1）刹车后 6 s 内汽车通过的位移；（2）汽车停止前最后 1 s 内的位移。"
+  },
+  {
+    "id": "wl-02-hand",
+    "file": "handwritten/wl-02-hand.jpg",
+    "subject": "物理",
+    "topic": "牛顿第二定律",
+    "answer": "F−mgsinθ−μmgcosθ=ma\n30−10−10×(√3/3)×(√3/2)=2a\n30−10−5=2a，a=7.5m/s²",
+    "expected_text": "16. 如图所示，质量 m = 2 kg 的物块静止在倾角 θ = 30° 的粗糙斜面上，物块与斜面间的\n动摩擦因数 μ = √3/3。现用沿斜面向上的恒力 F = 30 N 拉物块，g 取 10 m/s²。\n求物块的加速度大小。"
+  },
+  {
+    "id": "wl-04-hand",
+    "file": "handwritten/wl-04-hand.jpg",
+    "subject": "物理",
+    "topic": "机械能守恒",
+    "answer": "（1）v=√(2gh)=√400=20m/s\n（2）mgh/2=½mv²，v=10m/s，t=v/g=1s",
+    "expected_text": "18. 一物体从离地面 h = 20 m 高处由静止自由下落，不计空气阻力，g 取 10 m/s²。\n求：（1）物体落地时的速度大小；（2）物体下落多长时间时，动能与重力势能相等。"
+  },
+  {
+    "id": "hx-01-hand",
+    "file": "handwritten/hx-01-hand.jpg",
+    "subject": "化学",
+    "topic": "氧化还原反应",
+    "answer": "选C  Fe→Fe²⁺失电子被氧化，Cu²⁺→Cu",
+    "expected_text": "19. 下列反应中，属于氧化还原反应的是（  ）\nA. CaCO₃ 高温分解生成 CaO 和 CO₂\nB. 盐酸与氢氧化钠溶液中和\nC. 铁与硫酸铜溶液反应生成硫酸亚铁和铜\nD. 二氧化碳溶于水生成碳酸"
+  },
+  {
+    "id": "hx-02-hand",
+    "file": "handwritten/hx-02-hand.jpg",
+    "subject": "化学",
+    "topic": "离子方程式",
+    "answer": "选C  A应为Fe²⁺，B中CaCO₃不拆，D漏写H⁺+OH⁻",
+    "expected_text": "20. 下列离子方程式书写正确的是（  ）\nA. 铁与稀盐酸反应：2Fe + 6H⁺ = 2Fe³⁺ + 3H₂↑\nB. 碳酸钙与稀盐酸反应：CO₃²⁻ + 2H⁺ = CO₂↑ + H₂O\nC. 钠与水反应：2Na + 2H₂O = 2Na⁺ + 2OH⁻ + H₂↑\nD. 氢氧化钡溶液与稀硫酸反应：Ba²⁺ + SO₄²⁻ = BaSO₄↓"
+  },
+  {
+    "id": "hx-03-hand",
+    "file": "handwritten/hx-03-hand.jpg",
+    "subject": "化学",
+    "topic": "化学计量",
+    "answer": "n(NaOH)=4/40=0.1mol\nc=0.1/0.5=0.2mol/L\nn=0.2×0.05=0.01mol",
+    "expected_text": "21. 将 4 g NaOH 固体溶于水配成 500 mL 溶液，求该溶液的物质的量浓度。\n若从中取出 50 mL 溶液，其中 NaOH 的物质的量是多少？"
+  },
+  {
+    "id": "sw-02-hand",
+    "file": "handwritten/sw-02-hand.jpg",
+    "subject": "生物",
+    "topic": "遗传规律",
+    "answer": "（1）亲本 DD × dd\n（2）子二代高茎 DD:Dd=1:2，纯合子占1/3",
+    "expected_text": "24. 豌豆的高茎（D）对矮茎（d）为显性。将高茎豌豆与矮茎豌豆杂交，子一代全为高茎；\n让子一代自交，子二代中高茎与矮茎的数量比约为 3∶1。回答下列问题：\n（1）亲本的基因型是什么？（2）子二代高茎植株中，纯合子所占的比例是多少？"
+  },
+  {
+    "id": "sw-03-hand",
+    "file": "handwritten/sw-03-hand.jpg",
+    "subject": "生物",
+    "topic": "光合作用",
+    "answer": "含有。光合作用释放的O₂全部来自水的光解\nH₂¹⁸O光解产生¹⁸O₂",
+    "expected_text": "25. 在光照充足、温度适宜的条件下，给某植物提供 H₂¹⁸O 进行光合作用。\n一段时间后，释放的氧气中是否含有 ¹⁸O？请说明理由。"
+  },
+  {
+    "id": "ls-02-hand",
+    "file": "handwritten/ls-02-hand.jpg",
+    "subject": "历史",
+    "topic": "中国近代史",
+    "answer": "选C  《辛丑条约》签订标志完全沦为半殖民地半封建社会",
+    "expected_text": "32. 鸦片战争后，中国逐步沦为半殖民地半封建社会。下列事件中，\n标志着中国完全陷入半殖民地半封建社会深渊的是（  ）\nA. 《南京条约》签订  B. 《马关条约》签订  C. 《辛丑条约》签订  D. 《北京条约》签订"
+  },
+  {
+    "id": "ls-03-hand",
+    "file": "handwritten/ls-03-hand.jpg",
+    "subject": "历史",
+    "topic": "世界史",
+    "answer": "①政治：君主立宪制确立 ②资本：殖民贸易、圈地运动\n③市场：殖民地广阔 ④技术：工场手工业积累",
+    "expected_text": "33. 简述工业革命首先发生在英国的原因。"
+  },
+  {
+    "id": "dl-02-hand",
+    "file": "handwritten/dl-02-hand.jpg",
+    "subject": "地理",
+    "topic": "人文地理",
+    "answer": "有利：增加就业，促进工业化和城市化，\n带动相关产业，促进经济发展\n不利：可能带来环境污染",
+    "expected_text": "36. 近年来，我国东部沿海地区部分劳动密集型产业向中西部转移。简述产业转移\n对承接地区（中西部）的有利影响。"
+  },
+  {
+    "id": "dl-04-hand",
+    "file": "handwritten/dl-04-hand.jpg",
+    "subject": "地理",
+    "topic": "地球运动",
+    "answer": "（1）伦敦比北京晚8小时，为6月22日4:00\n（2）太阳直射北回归线（23°26′N）",
+    "expected_text": "38. 当北京时间（东八区）为 6 月 22 日 12:00 时，\n（1）伦敦（中时区）的区时是多少？（2）此时太阳直射点的位置在哪里？"
+  }
+]

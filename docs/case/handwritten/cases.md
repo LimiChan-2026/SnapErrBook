@@ -1,0 +1,23 @@
+| ID | 学科 | 知识点 | 文件 |
+|---|---|---|---|
+| yw-01-hand | 语文 | 古诗文默写 | yw-01-hand.jpg |
+| yw-02-hand | 语文 | 文言文阅读 | yw-02-hand.jpg |
+| yw-03-hand | 语文 | 成语运用 | yw-03-hand.jpg |
+| yw-04-hand | 语文 | 现代文阅读 | yw-04-hand.jpg |
+| sx-01-hand | 数学 | 二次函数 | sx-01-hand.jpg |
+| sx-02-hand | 数学 | 三角函数 | sx-02-hand.jpg |
+| sx-03-hand | 数学 | 数列 | sx-03-hand.jpg |
+| yy-02-hand | 英语 | 完形填空 | yy-02-hand.jpg |
+| yy-04-hand | 英语 | 书面表达 | yy-04-hand.jpg |
+| wl-01-hand | 物理 | 匀变速直线运动 | wl-01-hand.jpg |
+| wl-02-hand | 物理 | 牛顿第二定律 | wl-02-hand.jpg |
+| wl-04-hand | 物理 | 机械能守恒 | wl-04-hand.jpg |
+| hx-01-hand | 化学 | 氧化还原反应 | hx-01-hand.jpg |
+| hx-02-hand | 化学 | 离子方程式 | hx-02-hand.jpg |
+| hx-03-hand | 化学 | 化学计量 | hx-03-hand.jpg |
+| sw-02-hand | 生物 | 遗传规律 | sw-02-hand.jpg |
+| sw-03-hand | 生物 | 光合作用 | sw-03-hand.jpg |
+| ls-02-hand | 历史 | 中国近代史 | ls-02-hand.jpg |
+| ls-03-hand | 历史 | 世界史 | ls-03-hand.jpg |
+| dl-02-hand | 地理 | 人文地理 | dl-02-hand.jpg |
+| dl-04-hand | 地理 | 地球运动 | dl-04-hand.jpg |
