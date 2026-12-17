@@ -109,7 +109,10 @@
     <string name="export_print">打印</string>
     <string name="export_working">正在生成 PDF…</string>
     <string name="export_done">已生成 %1$s</string>
-    <string name="export_count">共 %1$d 道题</string>
+    <string name="export_selected_count">已选 %1$d / 共 %2$d 道题</string>
+    <string name="export_unselect_all">取消全选</string>
+    <string name="export_empty">暂无可导出的题目</string>
+    <string name="export_untitled">（无题干）</string>
     <string name="backup_title">备份与恢复</string>
     <string name="backup_export">导出备份（ZIP）</string>
     <string name="backup_import">从 ZIP 恢复</string>

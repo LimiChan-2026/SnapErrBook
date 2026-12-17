@@ -489,22 +489,35 @@ class ReviewViewModel(private val container: AppContainer) : ViewModel() {
 }
 
 data class ExportUiState(
-    val count: Int = 0,
+    val questions: List<Question> = emptyList(),
+    val selectedIds: Set<Long> = emptySet(),
     val columns: Int = 1,
     val working: Boolean = false,
     val file: java.io.File? = null,
     val error: String? = null,
-)
+) {
+    val count: Int get() = questions.size
+    val selectedCount: Int get() = selectedIds.size
+    val allSelected: Boolean get() = questions.isNotEmpty() && selectedIds.size == questions.size
+}
 
-class ExportViewModel(private val container: AppContainer) : ViewModel() {
+class ExportViewModel(
+    private val container: AppContainer,
+    private val writePdf: suspend (List<Question>, Int) -> java.io.File = { questions, columns ->
+        com.cuotiben.app.export.PdfExporter(container.appContext, container.imageStore)
+            .export(questions, columns = columns, title = "错题本")
+    },
+) : ViewModel() {
 
     private val _state = MutableStateFlow(ExportUiState())
     val state: StateFlow<ExportUiState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            val count = container.questionRepository.activeCount()
-            _state.update { it.copy(count = count) }
+            val questions = container.questionRepository.page(limit = 1000, offset = 0)
+            _state.update {
+                it.copy(questions = questions, selectedIds = questions.mapTo(mutableSetOf()) { q -> q.id })
+            }
         }
     }
 
@@ -512,16 +525,36 @@ class ExportViewModel(private val container: AppContainer) : ViewModel() {
         _state.update { it.copy(columns = columns.coerceIn(1, 2)) }
     }
 
+    fun toggleSelection(id: Long) {
+        _state.update { current ->
+            if (current.questions.none { it.id == id }) return@update current
+            val next = current.selectedIds.toMutableSet()
+            if (!next.add(id)) next.remove(id)
+            current.copy(selectedIds = next)
+        }
+    }
+
+    fun toggleSelectAll() {
+        _state.update { current ->
+            val next = if (current.allSelected) {
+                emptySet()
+            } else {
+                current.questions.mapTo(mutableSetOf()) { q -> q.id }
+            }
+            current.copy(selectedIds = next)
+        }
+    }
+
     fun exportPdf(onReady: (java.io.File) -> Unit) {
         val snapshot = _state.value
         if (snapshot.working) return
+        val selected = snapshot.questions.filter { it.id in snapshot.selectedIds }
+        if (selected.isEmpty()) return
         _state.update { it.copy(working = true, error = null) }
         viewModelScope.launch {
             try {
-                val questions = container.questionRepository.page(limit = 1000, offset = 0)
-                val exporter = com.cuotiben.app.export.PdfExporter(container.appContext, container.imageStore)
                 val file = withContext(Dispatchers.IO) {
-                    exporter.export(questions, columns = snapshot.columns, title = "错题本")
+                    writePdf(selected, snapshot.columns)
                 }
                 _state.update { it.copy(working = false, file = file) }
                 onReady(file)

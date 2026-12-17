@@ -4,11 +4,20 @@ next_task: T-81
 blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
 last_green: cd67bc8
-last_verify: 2026-12-17 合入同事修复：app 单测 41 passed / 0 failed / 0 skipped，lint 0 errors，assembleDebug 通过；M-19 拖角真机手测通过
-updated: 2026-12-17 21:41
+last_verify: 2026-12-17 导出可选题目：app 单测 43 passed / 0 failed / 0 skipped，lint 0 errors，真机只选 1 题导出 2 页 PDF
+updated: 2026-12-17 22:08
 -->
 
 # 进度
+
+## T-81 打印与导出：按题勾选 / 全选
+
+- 需求（用户）：打印与导出页的「导出 PDF 并分享」支持选择需要的题目导出，或全选。
+- ExportScreen：顶部「已选 X / 共 Y 道题」+「全选 / 取消全选」切换；中间可滚动题目列表，逐题 Checkbox 勾选（默认全选，保持原来一键导出全部的习惯）；空库显示「暂无可导出的题目」；未选任何题时「导出 PDF 并分享」「打印」禁用。
+- ExportViewModel：加载有效题目（前 1000 条）并维护 selectedIds；`exportPdf` 只把勾选题目交给 `PdfExporter`（`writePdf` 可注入便于单测），空选择不触发。
+- 新增字符串：`export_selected_count` / `export_unselect_all` / `export_empty` / `export_untitled`（移除 `export_count`）；「全选」复用 `selection_select_all`。
+- L2/L3：`ExportViewModelTest`（默认全选、单题开关、全选/取消全选、只导出所选、空选择不写出）、`ExportSelectionFlowTest`（设置 → 打印与导出 → 勾选/全选/取消全选/按钮禁用态）。`./gradlew :app:testDebugUnitTest :app:lintDebug --offline` → BUILD SUCCESSFUL，43 passed / 0 failed / 0 skipped，lint 0 errors / 17 warnings。
+- L4（真机 M2006J10C，adb 验证）：勾选联动（取消单题→67、全选→68、取消全选→0、单勾→1）；全选 1000 题导出 106 页 PDF（507,939 B）；取消全选后只勾 1 题导出 `cuotiben_20261217_220747.pdf` 2 页 48,688 B，分享面板弹出、页面显示「已生成 …」。
 
 ## T-81 合入同事仓库修复（xiaonaifu1/Snap-Err-Book）
 
