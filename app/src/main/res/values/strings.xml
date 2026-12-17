@@ -113,6 +113,8 @@
     <string name="export_unselect_all">取消全选</string>
     <string name="export_empty">暂无可导出的题目</string>
     <string name="export_untitled">（无题干）</string>
+    <string name="export_group_summary">已选 %1$d / %2$d 题</string>
+    <string name="export_uncategorized">未分类</string>
     <string name="backup_title">备份与恢复</string>
     <string name="backup_export">导出备份（ZIP）</string>
     <string name="backup_import">从 ZIP 恢复</string>

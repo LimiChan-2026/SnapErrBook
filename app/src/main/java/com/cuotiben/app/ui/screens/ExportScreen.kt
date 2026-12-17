@@ -4,16 +4,21 @@ import android.content.Context
 import android.content.Intent
 import android.print.PrintAttributes
 import android.print.PrintManager
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cuotiben.app.R
 import com.cuotiben.app.export.PdfPrintAdapter
 import com.cuotiben.app.ui.components.ScreenContainer
+import com.cuotiben.app.ui.viewmodel.ExportGroup
 import com.cuotiben.app.ui.viewmodel.ExportViewModel
 import com.cuotiben.domain.model.Question
 import java.io.File
@@ -62,7 +70,7 @@ fun ExportScreen(viewModel: ExportViewModel) {
                 )
                 TextButton(
                     onClick = viewModel::toggleSelectAll,
-                    enabled = state.questions.isNotEmpty() && !state.working,
+                    enabled = state.groups.isNotEmpty() && !state.working,
                 ) {
                     Text(
                         stringResource(
@@ -71,7 +79,7 @@ fun ExportScreen(viewModel: ExportViewModel) {
                     )
                 }
             }
-            if (state.questions.isEmpty()) {
+            if (state.groups.isEmpty()) {
                 Text(
                     text = stringResource(R.string.export_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -84,13 +92,26 @@ fun ExportScreen(viewModel: ExportViewModel) {
                         .weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    items(state.questions, key = { it.id }) { question ->
-                        SelectableQuestionRow(
-                            question = question,
-                            checked = question.id in state.selectedIds,
-                            enabled = !state.working,
-                            onToggle = { viewModel.toggleSelection(question.id) },
-                        )
+                    state.groups.forEach { group ->
+                        item(key = "subject-${group.subjectId}") {
+                            SubjectHeaderRow(
+                                group = group,
+                                selectedCount = group.questions.count { it.id in state.selectedIds },
+                                expanded = group.subjectId in state.expandedSubjectIds,
+                                enabled = !state.working,
+                                onToggle = { viewModel.toggleSubjectExpanded(group.subjectId) },
+                            )
+                        }
+                        if (group.subjectId in state.expandedSubjectIds) {
+                            items(group.questions, key = { "question-${it.id}" }) { question ->
+                                SelectableQuestionRow(
+                                    question = question,
+                                    checked = question.id in state.selectedIds,
+                                    enabled = !state.working,
+                                    onToggle = { viewModel.toggleSelection(question.id) },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -143,6 +164,49 @@ fun ExportScreen(viewModel: ExportViewModel) {
 }
 
 @Composable
+private fun SubjectHeaderRow(
+    group: ExportGroup,
+    selectedCount: Int,
+    expanded: Boolean,
+    enabled: Boolean,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onToggle)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = if (expanded) "▾" else "▸",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        group.colorArgb?.let { argb ->
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(Color(argb)),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+        }
+        Text(
+            text = group.subjectName ?: stringResource(R.string.export_uncategorized),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.export_group_summary, selectedCount, group.questions.size),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
 private fun SelectableQuestionRow(
     question: Question,
     checked: Boolean,
@@ -152,7 +216,8 @@ private fun SelectableQuestionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onToggle),
+            .clickable(enabled = enabled, onClick = onToggle)
+            .padding(start = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(

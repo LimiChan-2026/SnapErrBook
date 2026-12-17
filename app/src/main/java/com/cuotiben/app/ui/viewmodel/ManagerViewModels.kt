@@ -488,14 +488,23 @@ class ReviewViewModel(private val container: AppContainer) : ViewModel() {
     }
 }
 
+data class ExportGroup(
+    val subjectId: Long,
+    val subjectName: String?,
+    val colorArgb: Int?,
+    val questions: List<Question>,
+)
+
 data class ExportUiState(
-    val questions: List<Question> = emptyList(),
+    val groups: List<ExportGroup> = emptyList(),
     val selectedIds: Set<Long> = emptySet(),
+    val expandedSubjectIds: Set<Long> = emptySet(),
     val columns: Int = 1,
     val working: Boolean = false,
     val file: java.io.File? = null,
     val error: String? = null,
 ) {
+    val questions: List<Question> get() = groups.flatMap { it.questions }
     val count: Int get() = questions.size
     val selectedCount: Int get() = selectedIds.size
     val allSelected: Boolean get() = questions.isNotEmpty() && selectedIds.size == questions.size
@@ -514,15 +523,36 @@ class ExportViewModel(
 
     init {
         viewModelScope.launch {
+            val subjects = container.subjectRepository.all()
             val questions = container.questionRepository.page(limit = 1000, offset = 0)
+            val bySubject = questions.groupBy { it.subjectId }
+            val named = subjects.mapNotNull { subject ->
+                bySubject[subject.id]?.let { list ->
+                    ExportGroup(subject.id, subject.name, subject.colorArgb, list)
+                }
+            }
+            val covered = named.mapTo(mutableSetOf()) { it.subjectId }
+            val others = bySubject.filterKeys { it !in covered }
+                .map { (subjectId, list) -> ExportGroup(subjectId, null, null, list) }
             _state.update {
-                it.copy(questions = questions, selectedIds = questions.mapTo(mutableSetOf()) { q -> q.id })
+                it.copy(
+                    groups = named + others,
+                    selectedIds = questions.mapTo(mutableSetOf()) { q -> q.id },
+                )
             }
         }
     }
 
     fun setColumns(columns: Int) {
         _state.update { it.copy(columns = columns.coerceIn(1, 2)) }
+    }
+
+    fun toggleSubjectExpanded(subjectId: Long) {
+        _state.update { current ->
+            val next = current.expandedSubjectIds.toMutableSet()
+            if (!next.add(subjectId)) next.remove(subjectId)
+            current.copy(expandedSubjectIds = next)
+        }
     }
 
     fun toggleSelection(id: Long) {

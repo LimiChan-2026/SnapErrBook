@@ -4,11 +4,20 @@ next_task: T-81
 blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
 last_green: cd67bc8
-last_verify: 2026-12-17 导出可选题目：app 单测 43 passed / 0 failed / 0 skipped，lint 0 errors，真机只选 1 题导出 2 页 PDF
-updated: 2026-12-17 22:08
+last_verify: 2026-12-17 导出按学科分组：app 单测 43 passed / 0 failed / 0 skipped，lint 0 errors（真机 UI 待解锁复核）
+updated: 2026-12-17 22:32
 -->
 
 # 进度
+
+## T-81 打印与导出：题目按学科分组
+
+- 需求（用户）：导出页题目按学科分类，点击学科再展示该学科的错题。
+- ExportViewModel：加载学科与有效题目（前 1000 条），按 subjectId 分组（学科按 sortOrder、id 排序，无题学科不显示；学科缺失归「未分类」），默认全部折叠；新增 `toggleSubjectExpanded`；选择集合/全选/导出仍基于全部题目，`exportPdf` 只导出勾选题目。
+- ExportScreen：LazyColumn 先渲染学科行（▸/▾ + 学科色点 + 名称 + 「已选 a / b 题」），点学科展开/收起该学科题目行（缩进 Checkbox + 题干）；顶部总计数与全选/取消全选不变；折叠不丢失已选。
+- 新增字符串 `export_group_summary`、`export_uncategorized`。
+- L2/L3：`ExportViewModelTest`（分组顺序、无题学科不出现、默认折叠、展开/收起、只导出所选）、`ExportSelectionFlowTest`（折叠/展开、逐题勾选联动、全选/取消全选、按钮禁用态）。`./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --offline` → BUILD SUCCESSFUL，43 passed / 0 failed / 0 skipped，lint 0 errors / 17 warnings。
+- 真机：新 APK 已安装；验证时手机息屏锁屏（mWakefulness=Asleep、isKeyguardShowing=true），未做真机 UI 走查，待解锁后复核（或用户自测）。
 
 ## T-81 打印与导出：按题勾选 / 全选
 

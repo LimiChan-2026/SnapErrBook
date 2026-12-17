@@ -17,8 +17,8 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * 导出选择逻辑：默认全选、单题开关、全选/取消全选；导出只把勾选的题目交给 PDF 写出，
- * 空选择不触发写出。
+ * 导出选择逻辑：按学科分组（无题学科不出现、默认折叠）、单题/全选开关、
+ * 导出只把勾选的题目交给 PDF 写出，空选择不触发写出。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = SnapErrBookApplication::class)
@@ -29,8 +29,10 @@ class ExportViewModelTest {
 
     private fun seed(): Map<String, Long> = runBlocking {
         container.subjectRepository.ensureDefaults()
-        val subjectId = container.subjectRepository.all().first().id
-        listOf("导出题甲", "导出题乙", "导出题丙").associateWith { stem ->
+        val subjects = container.subjectRepository.all()
+        val chinese = subjects.first { it.name == "语文" }.id
+        val math = subjects.first { it.name == "数学" }.id
+        mapOf("语文甲" to chinese, "语文乙" to chinese, "数学丙" to math).mapValues { (stem, subjectId) ->
             container.questionRepository.insert(
                 Question(
                     subjectId = subjectId,
@@ -54,7 +56,7 @@ class ExportViewModelTest {
     }
 
     @Test
-    fun exportPdfPassesOnlySelectedQuestions() {
+    fun groupsBySubjectAndExportsOnlySelectedQuestions() {
         val ids = seed()
         var written: List<Question>? = null
         var writtenColumns = -1
@@ -64,15 +66,28 @@ class ExportViewModelTest {
             File("fake-export.pdf")
         }
 
-        waitFor { viewModel.state.value.questions.size == 3 }
-        assertEquals(3, viewModel.state.value.selectedCount)
-        assertTrue(viewModel.state.value.allSelected)
+        waitFor { viewModel.state.value.count == 3 }
+        val initial = viewModel.state.value
+        // 只出现有题的学科，顺序按学科排序（语文、数学）；默认折叠
+        assertEquals(
+            listOf("语文" to 2, "数学" to 1),
+            initial.groups.map { it.subjectName to it.questions.size },
+        )
+        assertTrue(initial.expandedSubjectIds.isEmpty())
+        assertEquals(3, initial.selectedCount)
+        assertTrue(initial.allSelected)
 
-        viewModel.toggleSelection(ids.getValue("导出题甲"))
+        // 展开 / 收起
+        val chineseId = initial.groups.first().subjectId
+        viewModel.toggleSubjectExpanded(chineseId)
+        assertTrue(chineseId in viewModel.state.value.expandedSubjectIds)
+        viewModel.toggleSubjectExpanded(chineseId)
+        assertTrue(viewModel.state.value.expandedSubjectIds.isEmpty())
+
+        // 取消一道数学题；不存在的 id 不影响
+        viewModel.toggleSelection(ids.getValue("数学丙"))
         assertEquals(2, viewModel.state.value.selectedCount)
         assertFalse(viewModel.state.value.allSelected)
-
-        // 不存在的 id 不改变选择
         viewModel.toggleSelection(-1L)
         assertEquals(2, viewModel.state.value.selectedCount)
 
@@ -81,7 +96,7 @@ class ExportViewModelTest {
         waitFor { written != null }
         val exported = written!!
         assertEquals(2, exported.size)
-        assertEquals(setOf("导出题乙", "导出题丙"), exported.map { it.stemText }.toSet())
+        assertEquals(setOf("语文甲", "语文乙"), exported.map { it.stemText }.toSet())
         assertEquals(2, writtenColumns)
 
         written = null
