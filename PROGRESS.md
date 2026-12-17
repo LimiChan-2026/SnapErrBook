@@ -4,11 +4,19 @@ next_task: T-81
 blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
 last_green: cd67bc8
-last_verify: 2026-12-17 启动闪退修复：app 单测 41 passed / 0 failed / 0 skipped，lint 0 error，真机 M2006J10C 冷启动 1730ms 首屏正常
-updated: 2026-12-17 21:00
+last_verify: 2026-12-17 合入同事修复：app 单测 41 passed / 0 failed / 0 skipped，lint 0 errors，assembleDebug 通过
+updated: 2026-12-17 21:10
 -->
 
 # 进度
+
+## T-81 合入同事仓库修复（xiaonaifu1/Snap-Err-Book）
+
+- 同事仓库为独立初始化的单提交历史（45a2251，无共同祖先），以 `colleague` 远端 + `git merge --allow-unrelated-histories` 合入。
+- 带入修复：拖角改用 `rememberUpdatedState(fitRect)`、画布左右留 44dp 避开系统返回手势区（CropScreen.kt）；设置页回收站副标题改用 `settings_trash_desc`（Screens.kt / strings.xml）；新增 `.gitattributes`（gradlew/*.sh 固定 LF）；README 更新构建说明（JDK 21 / SDK 36 / Release APK）。Manifest 应用类名同事也已修为 `.SnapErrBookApplication`，与本地一致。
+- 冲突处理：PROGRESS.md / TASKS.md 保留本地（含 12-17 启动闪退记录与回归测试），README、代码、文案取同事版本。
+- L1/L2/L3：`./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --offline` → BUILD SUCCESSFUL，41 passed / 0 failed / 0 skipped，lint 0 errors / 17 warnings。
+- 待手测：M-19 拖角（含屏幕左右边缘不触发系统返回手势）。
 
 ## T-81 真机启动闪退：更名漏改 Manifest 应用类名
 

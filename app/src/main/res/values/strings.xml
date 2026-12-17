@@ -25,6 +25,7 @@
     <string name="settings_tags">标签管理</string>
     <string name="settings_tags_desc">给题目打标签</string>
     <string name="settings_backup_desc">导出 ZIP 到 Documents/SnapErrBookBackup</string>
+    <string name="settings_trash_desc">已删除的题目，可恢复或彻底删除</string>
     <string name="settings_print">打印与导出</string>
     <string name="settings_print_desc">A4 竖版 PDF</string>
     <string name="settings_ai">AI 分析</string>

@@ -119,25 +119,26 @@ private fun CropBody(
             Rect(left, top, left + w, top + h)
         }
     }
+    // pointerInput(Unit) 的手势协程只在首次组合时启动，闭包里直接引用 fitRect 会一直拿到
+    // 首次布局前的 Rect.Zero；用 rememberUpdatedState 保证回调里读到最新画布区域。
+    val latestFitRect by rememberUpdatedState(fitRect)
 
     fun toScreen(p: NormPoint): Offset =
         Offset(fitRect.left + p.x * fitRect.width, fitRect.top + p.y * fitRect.height)
-
-    fun toNorm(pos: Offset): NormPoint = NormPoint(
-        ((pos.x - fitRect.left) / fitRect.width).coerceIn(0f, 1f),
-        ((pos.y - fitRect.top) / fitRect.height).coerceIn(0f, 1f),
-    )
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                // 左右留白：图片铺满宽度时四角圆点会落进系统边缘返回手势区（手势导航约 32dp），
+                // 手指从圆点起拖会被系统当成返回；留出 44dp 让圆点彻底离开手势区
+                .padding(horizontal = 44.dp)
                 .onSizeChanged { canvasSize = it }
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = { pos ->
-                            val rect = fitRect
+                            val rect = latestFitRect
                             val threshold = 64f
                             var best = -1
                             var bestDist = Float.MAX_VALUE
@@ -157,9 +158,12 @@ private fun CropBody(
                         onDragEnd = { draggingIndex = -1 },
                         onDragCancel = { draggingIndex = -1 },
                         onDrag = { change, _ ->
-                            val rect = fitRect
-                            if (draggingIndex >= 0 && rect.width > 0f) {
-                                val n = toNorm(change.position)
+                            val rect = latestFitRect
+                            if (draggingIndex >= 0 && rect.width > 0f && rect.height > 0f) {
+                                val n = NormPoint(
+                                    ((change.position.x - rect.left) / rect.width).coerceIn(0f, 1f),
+                                    ((change.position.y - rect.top) / rect.height).coerceIn(0f, 1f),
+                                )
                                 viewModel.moveCorner(draggingIndex, n.x, n.y)
                             }
                         },

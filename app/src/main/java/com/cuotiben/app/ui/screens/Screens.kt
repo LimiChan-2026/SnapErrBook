@@ -213,7 +213,7 @@ fun SettingsScreen(
                 )
                 SettingsRow(
                     title = stringResource(R.string.trash_title),
-                    subtitle = stringResource(R.string.settings_backup_desc),
+                    subtitle = stringResource(R.string.settings_trash_desc),
                     onClick = onOpenTrash,
                 )
             }
