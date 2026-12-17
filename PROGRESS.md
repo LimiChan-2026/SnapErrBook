@@ -3,12 +3,20 @@ phase: D0
 next_task: T-81
 blocked: []
 pending_tests: [M-01, M-02, M-03, M-04, M-05, M-06, M-07, M-08, M-09, M-10, M-11, M-12, M-13, M-14, M-15, M-16, M-17]
-last_green: a7c6458
-last_verify: 2026-12-03 七模块全量测试及 assembleDebug，133 passed / 0 failed / 0 skipped
-updated: 2026-12-16 22:45
+last_green: cd67bc8
+last_verify: 2026-12-17 启动闪退修复：app 单测 41 passed / 0 failed / 0 skipped，lint 0 error，真机 M2006J10C 冷启动 1730ms 首屏正常
+updated: 2026-12-17 21:00
 -->
 
 # 进度
+
+## T-81 真机启动闪退：更名漏改 Manifest 应用类名
+
+- 现象（M2006J10C，12-17 20:53–20:55 多次复现）：装包后启动即崩，`Unable to instantiate application com.cuotiben.app.CuotiBenApplication: ClassNotFoundException`。
+- 根因：更名提交 248d754 把 `CuotiBenApplication.kt` 改为 `SnapErrBookApplication`、改了 Manifest 的 theme，但漏改 `<application android:name=".CuotiBenApplication">`；Robolectric 测试都显式 `@Config(application = ...)`，绕过了 Manifest，没拦住。
+- 修复：Manifest 的 `android:name` 改为 `.SnapErrBookApplication`；新增 `ApplicationClassManifestTest`（不写 `application=`，按 Manifest 实例化）——未修前实测红灯（ClassNotFoundException），修复后绿灯。
+- L1/L2/L3：`./gradlew :app:testDebugUnitTest :app:lintDebug --offline` → BUILD SUCCESSFUL，41 passed / 0 failed / 0 skipped，lint 0 errors / 17 warnings；`assembleDebug` 产物 62,101,474 B。
+- L4：`adb install -r` 新包后 `am start -W` → Status ok / COLD / TotalTime 1730ms；前台 `com.cuotiben.app/.MainActivity`；首屏「拍照」正常（`build/crash-fix/screen.png`）；崩溃缓冲区无新记录（最新仍为 20:55:34 旧崩溃）。
 
 ## 示例题随仓库分发
 
