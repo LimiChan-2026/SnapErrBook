@@ -216,3 +216,12 @@
 失败时给我：探针页截图 + meminfo 数字
 
 状态：待手测（模拟器已验：686 ms / 7 行；仍需真机确认）
+
+## M-19 调整边框拖角（T-81，手势导航）
+准备：手机开启全面屏手势（设置 → 桌面 → 系统导航方式；`settings get secure navigation_mode` = 2）
+1. 拍照 → 从相册选择图片 → 任选一张竖版图 → 进入「调整边框」
+2. 单指按住贴屏幕左右边缘的圆点，向内侧连续拖动
+预期：圆点跟手连续移动；不退出、不触发系统返回手势
+失败时给我：现象描述 + 录屏/截图 + `adb logcat -d -s SnapErrBook:V AndroidRuntime:E | tail -80`
+
+状态：真机通过（2026-12-17，M2006J10C，navigation_mode=2；同事 44dp 留白 + rememberUpdatedState 修复后）
